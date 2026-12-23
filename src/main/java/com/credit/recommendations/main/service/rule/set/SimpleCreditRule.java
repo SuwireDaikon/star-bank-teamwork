@@ -1,11 +1,14 @@
 package com.credit.recommendations.main.service.rule.set;
 
-import com.credit.recommendations.main.model.dto.ProductDto;
+import com.credit.recommendations.main.model.dto.controller.ProductDto;
 import com.credit.recommendations.main.model.UserInformation;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 import java.util.UUID;
+
+import static com.credit.recommendations.main.model.enums.ProductType.*;
+import static com.credit.recommendations.main.model.enums.TransactionType.*;
 
 @Component
 public class SimpleCreditRule implements RecommendationRuleSet {
@@ -17,8 +20,8 @@ public class SimpleCreditRule implements RecommendationRuleSet {
     @Override
     public Optional<ProductDto> checkRecommendationByUserInformation(UserInformation userInformation) {
         if( !userInformation.isUsedProductType(CREDIT)
-                && userInformation.getDepositSum(DEBIT) > userInformation.getWithdrawSum(DEBIT)
-                && userInformation.getWithdrawSum(DEBIT) > 100_000){
+                && userInformation.getSum(DEBIT, DEPOSIT) > userInformation.getSum(DEBIT, WITHDRAW)
+                && userInformation.getSum(DEBIT, WITHDRAW) > 100_000){
             return Optional.of(new ProductDto("Простой кредит"
                     , UUID.fromString("ab138afb-f3ba-4a93-b74f-0fcee86d447f")
             , """

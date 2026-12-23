@@ -1,7 +1,7 @@
 package com.credit.recommendations.main.service;
 
 import com.credit.recommendations.main.model.UserInformation;
-import com.credit.recommendations.main.model.dto.UserRecommendationsDto;
+import com.credit.recommendations.main.model.dto.controller.UserRecommendationsDto;
 import com.credit.recommendations.main.repository.RecommendationsRepository;
 import com.credit.recommendations.main.service.rule.set.RecommendationRuleSet;
 import org.springframework.stereotype.Service;

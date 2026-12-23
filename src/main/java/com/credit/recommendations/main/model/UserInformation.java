@@ -1,46 +1,33 @@
 package com.credit.recommendations.main.model;
 
-import com.credit.recommendations.main.model.dto.UserTransactionInformationDto;
+import com.credit.recommendations.main.model.dto.repository.UserProductTypeTransactionTypeDto;
+import com.credit.recommendations.main.model.enums.ProductType;
+import com.credit.recommendations.main.model.enums.TransactionType;
 import com.credit.recommendations.main.repository.RecommendationsRepository;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 
 public class UserInformation {
 
-    //Integer в базе данных
-    private final Set<String> usedProductTypes;
-    private final Map<String, Integer> depositSums  = new HashMap<>();
-    private final Map<String, Integer> withdrawSums = new HashMap<>();
+    private final HashMap<UserProductTypeTransactionTypeDto, Integer> transactionSumMap = new HashMap<>();
+    private final Set<String> usedProductTypes = new HashSet<>();
 
     public UserInformation(UUID userId, RecommendationsRepository recommendationsRepository) {
-        List<UserTransactionInformationDto> transactionList = recommendationsRepository.getUserTransactionsInformation(userId);
-        usedProductTypes = transactionList.stream().map(UserTransactionInformationDto::productType).collect(Collectors.toCollection(HashSet::new));
-
-        for (UserTransactionInformationDto transaction : transactionList) {
-
-            Map<String, Integer> target = switch (transaction.transactionType()) {
-                case "DEPOSIT"  -> depositSums;
-                case "WITHDRAW" -> withdrawSums;
-                default -> null;
-            };
-            if (target != null) {
-                target.merge(transaction.productType(), transaction.amount(), Integer::sum);
-            }
-        }
+        recommendationsRepository.getUserTransactionsInformationSum(userId)
+                .forEach(u -> {
+                            this.transactionSumMap.put(u.userProductTypeTransactionTypeDto(), u.amount());
+                            this.usedProductTypes.add(u.userProductTypeTransactionTypeDto().productType());
+                        }
+                );
     }
 
-    public boolean isUsedProductType(String productName) {
-        return usedProductTypes.contains(productName);
+    public boolean isUsedProductType(ProductType productName) {
+        return usedProductTypes.contains(productName.name());
     }
 
-    //При отсутствии у пользователя транзакций по типу продукта, мапа depositSums.get(productName) вернет null
-    public int getDepositSum(String productName) {
-        return Optional.ofNullable(depositSums.get(productName)).orElse(0);
-    }
-
-    public int getWithdrawSum(String productName) {
-        return Optional.ofNullable(withdrawSums.get(productName)).orElse(0);
+    public int getSum(ProductType productType, TransactionType transactionType) {
+        //Если транзакций не найдено, возвращает 0
+        return transactionSumMap.getOrDefault(new UserProductTypeTransactionTypeDto(productType.name(), transactionType.name()), 0);
     }
 }

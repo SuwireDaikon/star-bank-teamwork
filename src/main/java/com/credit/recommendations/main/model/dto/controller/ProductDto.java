@@ -1,4 +1,4 @@
-package com.credit.recommendations.main.model.dto;
+package com.credit.recommendations.main.model.dto.controller;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 

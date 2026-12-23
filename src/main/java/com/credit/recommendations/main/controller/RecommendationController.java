@@ -1,6 +1,6 @@
 package com.credit.recommendations.main.controller;
 
-import com.credit.recommendations.main.model.dto.UserRecommendationsDto;
+import com.credit.recommendations.main.model.dto.controller.UserRecommendationsDto;
 import com.credit.recommendations.main.service.RecommendationService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;

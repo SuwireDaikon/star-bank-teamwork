@@ -1,11 +1,14 @@
 package com.credit.recommendations.main.service.rule.set;
 
-import com.credit.recommendations.main.model.dto.ProductDto;
+import com.credit.recommendations.main.model.dto.controller.ProductDto;
 import com.credit.recommendations.main.model.UserInformation;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 import java.util.UUID;
+
+import static com.credit.recommendations.main.model.enums.ProductType.*;
+import static com.credit.recommendations.main.model.enums.TransactionType.*;
 
 @Component
 public class InvestFiveHundredRule implements RecommendationRuleSet {
@@ -18,7 +21,7 @@ public class InvestFiveHundredRule implements RecommendationRuleSet {
     public Optional<ProductDto> checkRecommendationByUserInformation(UserInformation userInformation) {
         if(userInformation.isUsedProductType(DEBIT)
                 && !userInformation.isUsedProductType(INVEST)
-                && userInformation.getDepositSum(SAVING) > 1000){
+                && userInformation.getSum(SAVING, DEPOSIT) > 1000){
             return Optional.of(new ProductDto(
                     "Invest 500"
                     , UUID.fromString("147f6a0f-3b91-413b-ab99-87f081d60d5a")

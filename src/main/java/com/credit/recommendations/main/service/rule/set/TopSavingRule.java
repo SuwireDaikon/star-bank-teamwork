@@ -1,11 +1,14 @@
 package com.credit.recommendations.main.service.rule.set;
 
-import com.credit.recommendations.main.model.dto.ProductDto;
+import com.credit.recommendations.main.model.dto.controller.ProductDto;
 import com.credit.recommendations.main.model.UserInformation;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 import java.util.UUID;
+
+import static com.credit.recommendations.main.model.enums.ProductType.*;
+import static com.credit.recommendations.main.model.enums.TransactionType.*;
 
 @Component
 public class TopSavingRule implements RecommendationRuleSet{
@@ -17,8 +20,8 @@ public class TopSavingRule implements RecommendationRuleSet{
     @Override
     public Optional<ProductDto> checkRecommendationByUserInformation(UserInformation userInformation) {
         if(userInformation.isUsedProductType(DEBIT)
-        && ((userInformation.getDepositSum(DEBIT) >= 50_000) || (userInformation.getDepositSum(SAVING) >= 50_000))
-        && userInformation.getDepositSum(DEBIT) > userInformation.getWithdrawSum(DEBIT)
+        && ((userInformation.getSum(DEBIT, DEPOSIT) >= 50_000) || (userInformation.getSum(SAVING, DEPOSIT) >= 50_000))
+        && userInformation.getSum(DEBIT, DEPOSIT) > userInformation.getSum(DEBIT, WITHDRAW)
         ){
             return Optional.of(new ProductDto("Top Saving"
                     , UUID.fromString("59efc529-2fff-41af-baff-90ccd7402925")
