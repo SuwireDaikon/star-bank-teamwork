@@ -7,6 +7,7 @@ import com.credit.recommendations.main.service.rule.set.RecommendationRuleSet;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -24,7 +25,8 @@ public class RecommendationService {
         UserInformation userInformation = new UserInformation(userId, recommendationsRepository);
         return new UserRecommendationsDto(userId
                 , recommendationRuleSet.stream()
-                .flatMap(r -> r.checkRecommendationByUserInformation(userInformation).stream())
+                .map(r -> r.checkRecommendationByUserInformation(userInformation))
+                .flatMap(Optional::stream)
                 .toList());
     }
 }
