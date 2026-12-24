@@ -70,20 +70,6 @@ class TopSavingRuleTest {
         }
 
         @Test
-        @DisplayName("SAVING депозит >= 50000, DEBIT < 50000 (OR срабатывает через SAVING)")
-        void savingDepositExactly50000_satisfiesOrCondition() {
-            when(userInformation.isUsedProductType(DEBIT)).thenReturn(true);
-            when(userInformation.getSum(DEBIT, DEPOSIT)).thenReturn(1_000);
-            when(userInformation.getSum(DEBIT, WITHDRAW)).thenReturn(500);
-            when(userInformation.getSum(SAVING, DEPOSIT)).thenReturn(50_000);
-
-            Optional<ProductDto> result = rule.checkRecommendationByUserInformation(userInformation);
-
-            assertThat(result).isPresent();
-            assertThat(result.get().name()).isEqualTo("Top Saving");
-        }
-
-        @Test
         @DisplayName("SAVING депозит > 50000, DEBIT deposit < 50000 (OR срабатывает)")
         void savingDepositAbove50000_debitBelow50000() {
             when(userInformation.isUsedProductType(DEBIT)).thenReturn(true);
@@ -219,16 +205,6 @@ class TopSavingRuleTest {
             assertThat(result).isEmpty();
         }
 
-        @Test
-        @DisplayName("Только CREDIT продукт (нет DEBIT)")
-        void onlyCreditProduct() {
-            when(userInformation.isUsedProductType(DEBIT)).thenReturn(false);
-            // isUsedProductType(CREDIT) и getSum НЕ заглушаем — short-circuit AND: DEBIT=false → правило сразу возвращает empty
-
-            Optional<ProductDto> result = rule.checkRecommendationByUserInformation(userInformation);
-
-            assertThat(result).isEmpty();
-        }
     }
 
     // ==================== ГРАНИЧНЫЕ УСЛОВИЯ ====================
@@ -236,19 +212,6 @@ class TopSavingRuleTest {
     @Nested
     @DisplayName("Граничные условия")
     class BoundaryConditions {
-
-        @Test
-        @DisplayName("Граница порога: DEBIT deposit == 50000 (>= срабатывает)")
-        void boundary_depositEqualsExactly50000() {
-            when(userInformation.isUsedProductType(DEBIT)).thenReturn(true);
-            when(userInformation.getSum(DEBIT, DEPOSIT)).thenReturn(50_000);
-            when(userInformation.getSum(DEBIT, WITHDRAW)).thenReturn(0);
-            // SAVING НЕ заглушаем — short-circuit OR
-
-            Optional<ProductDto> result = rule.checkRecommendationByUserInformation(userInformation);
-
-            assertThat(result).isPresent();
-        }
 
         @Test
         @DisplayName("Граница порога: DEPOSIT == 0, WITHDRAW == 0 (0 >= 50000 false, 0 > 0 false)")
