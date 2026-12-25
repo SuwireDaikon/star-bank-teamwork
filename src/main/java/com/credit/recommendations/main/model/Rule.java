@@ -51,7 +51,7 @@ public class Rule {
     );
 
     //Основной метод, который дает boolean верно ли правило для юзера. Вызывает мапу, где в зависимости от query (ключа) выбирает подходящую статичную функцию для данного правила.
-    //negate при true меняет ответ на противоположный. ^ это XOR исключающее ИЛИ: 1^1 = 0, 1^0 = 0, 0^1 = 1, 0^0 = 0
+    //negate при true меняет ответ на противоположный. ^ это XOR исключающее ИЛИ: 1^1 = 0, 1^0 = 1, 0^1 = 1, 0^0 = 0
     public boolean check(UserInformation userInformation) {
         return functionMap.get(query).apply(userInformation, arguments) ^ negate;
     }
