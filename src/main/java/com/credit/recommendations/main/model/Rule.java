@@ -51,7 +51,6 @@ public class Rule {
 
 
     public boolean check(UserInformation userInformation) {
-//        logger.info("{},query = {}",arguments,query);
         return functionMap.get(query).apply(userInformation, arguments) ^ negate;
     }
 
