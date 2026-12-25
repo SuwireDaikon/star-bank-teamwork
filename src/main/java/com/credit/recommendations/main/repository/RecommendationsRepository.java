@@ -25,17 +25,22 @@ public class RecommendationsRepository {
     }
 
     public List<UserTransactionInformationDto> getUserTransactionsInformationSum(UUID userId) {
-        logger.info("Выполняется запрос в БД - getUserTransactionsInformationSumMap(UUID {})",userId);
-        return jdbcTemplate.query("SELECT sum(t.AMOUNT) AS total_amount, p.TYPE AS product_type, t.TYPE AS transaction_type " +
-                       "FROM TRANSACTIONS t JOIN products p ON p.id = t.PRODUCT_ID \n" +
-                       "WHERE t.USER_ID = ? GROUP BY p.Type , t.Type",
+        logger.info("Выполняется запрос в БД - getUserTransactionsInformationSumMap(UUID {})", userId);
+        return jdbcTemplate.query("SELECT \n" +
+                        "p.TYPE AS product_type\n" +
+                        ", t.TYPE AS transaction_type\n" +
+                        ", SUM(t.AMOUNT) AS total_amount\n" +
+                        ", COUNT(*) AS transaction_count\n" +
+                        "FROM TRANSACTIONS t\n" +
+                        "JOIN products p ON p.id = t.PRODUCT_ID\n" +
+                        "WHERE t.USER_ID = ?\n" +
+                        "GROUP BY p.TYPE, t.TYPE",
                 (r, _) -> new UserTransactionInformationDto(new UserProductTypeTransactionTypeDto(
                         r.getString("product_type"), r.getString("transaction_type"))
-                , r.getInt("total_amount")
+                        , r.getInt("total_amount")
+                        , r.getInt("transaction_count")
                 )
                 , userId);
-
-
     }
 
 
