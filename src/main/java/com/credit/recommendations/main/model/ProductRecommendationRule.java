@@ -29,7 +29,7 @@ public class ProductRecommendationRule {
     private String productText;
 
     @JsonProperty("rule")
-    @OneToMany(mappedBy = "productRecommendationRule",cascade = CascadeType.ALL)//Каскад для добавления массива правил в БД
+    @OneToMany(mappedBy = "productRecommendationRule", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<Rule> recommendationRules = new HashSet<>();
 
 

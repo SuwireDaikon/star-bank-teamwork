@@ -29,12 +29,9 @@ public class Rule {
     private List<String> arguments;
     private Boolean negate;
 
-    @JsonIgnore //для избежания бесконечной рекурсии
-    @ManyToOne
-    @JoinTable(
-            name = "recommendations_id_and_rules_id",
-            joinColumns = @JoinColumn(name = "rule_id"),
-            inverseJoinColumns = @JoinColumn(name = "product_recommendation_rule_id"))
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "product_recommendation_rule_id", nullable = false)
     private ProductRecommendationRule productRecommendationRule;
 
 //    private static final Logger logger = LoggerFactory.getLogger(Rule.class);
