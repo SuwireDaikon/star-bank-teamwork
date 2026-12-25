@@ -10,7 +10,7 @@ import java.util.Set;
 import java.util.UUID;
 
 @Entity
-public class ProductRecommendationRule {
+public class ProductRecommendation {
     @Id
     @GeneratedValue
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
@@ -28,8 +28,11 @@ public class ProductRecommendationRule {
     @JsonProperty("product_text")
     private String productText;
 
+    //Правило удалится, если удалится продукт рекомендации. -> CascadeType.ALL
+    //При удалении ссылки на продукт рекомендации у правила, правило удалится -> orphanRemoval = true
+    //Связь между рекомендацией продукта и правилами внутри поля productRecommendation -> mappedBy = "productRecommendation"
     @JsonProperty("rule")
-    @OneToMany(mappedBy = "productRecommendationRule", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "productRecommendation", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<Rule> recommendationRules = new HashSet<>();
 
 
@@ -42,7 +45,7 @@ public class ProductRecommendationRule {
         return new ProductDto(productName, productId, productText);
     }
 
-    public ProductRecommendationRule() {
+    public ProductRecommendation() {
     }
 
     public void setRecommendationRules(Set<Rule> recommendationRules) {

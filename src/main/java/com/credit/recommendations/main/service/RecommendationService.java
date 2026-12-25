@@ -1,6 +1,6 @@
 package com.credit.recommendations.main.service;
 
-import com.credit.recommendations.main.model.ProductRecommendationRule;
+import com.credit.recommendations.main.model.ProductRecommendation;
 import com.credit.recommendations.main.model.UserInformation;
 import com.credit.recommendations.main.model.dto.controller.ProductDto;
 import com.credit.recommendations.main.model.dto.controller.UserRecommendationsDto;
@@ -27,6 +27,7 @@ public class RecommendationService {
 
     public UserRecommendationsDto getUserRecommendationsDTO(UUID userId) {
 
+        //Создается объект с информацией о пользователе. Передаются параметры - репозиторий и id пользователя для получения информации о пользователе внутри этого объекта
         UserInformation userInformation = new UserInformation(userId, recommendationsRepository);
 
         Set<ProductDto> userRecommendationsSet = recommendationRuleSet.stream()
@@ -37,19 +38,19 @@ public class RecommendationService {
         //поиск по правилам рекомендаций из базы данных PostgreSQL
         Set<ProductDto> userRecommendationsSetTwo = productRecommendationRulesRepository.findAll().stream()
                 .filter(p -> p.getRecommendationRules().stream().allMatch(r -> r.check(userInformation)))
-                .map(ProductRecommendationRule::toDto).collect(Collectors.toSet());
+                .map(ProductRecommendation::toDto).collect(Collectors.toSet());
 
         userRecommendationsSetTwo.addAll(userRecommendationsSet);
 
         return new UserRecommendationsDto(userId, userRecommendationsSetTwo);
     }
 
-    public ProductRecommendationRule saveRecommendation(ProductRecommendationRule productRecommendationRule) {
-        productRecommendationRule.getRecommendationRules().forEach(r -> r.setProductRecommendationRule(productRecommendationRule));
-        return productRecommendationRulesRepository.save(productRecommendationRule);
+    public ProductRecommendation saveRecommendation(ProductRecommendation productRecommendation) {
+        productRecommendation.getRecommendationRules().forEach(r -> r.setProductRecommendation(productRecommendation));
+        return productRecommendationRulesRepository.save(productRecommendation);
     }
 
-    public Collection<ProductRecommendationRule> getAll() {
+    public Collection<ProductRecommendation> getAll() {
         return productRecommendationRulesRepository.findAll();
     }
 

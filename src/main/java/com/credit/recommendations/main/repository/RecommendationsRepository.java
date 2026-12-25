@@ -24,6 +24,14 @@ public class RecommendationsRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
+
+    /**
+     * @Return возвращает DTO объекты содержащие<br>
+     * 1)Тип продукта DEBIT, CREDIT...<br>
+     * 2)Тип транзакции DEPOSIT, WITHDRAW<br>
+     * 3)Сумма всех начислений по паре тип продукта - тип транзакции<br>
+     * 4)Количество транзакций по паре тип продукта - тип транзакции<br>
+     */
     public List<UserTransactionInformationDto> getUserTransactionsInformationSum(UUID userId) {
         logger.info("Выполняется запрос в БД - getUserTransactionsInformationSumMap(UUID {})", userId);
         return jdbcTemplate.query("SELECT \n" +

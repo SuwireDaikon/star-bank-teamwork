@@ -21,20 +21,21 @@ public class Rule {
     @Column(nullable = false)
     private Long id;
 
-    @Enumerated(EnumType.STRING)
+    @Enumerated(EnumType.STRING)//Указывает, что должно храниться как string в БД
     private QueryTypes query;
 
-    @JdbcTypeCode(SqlTypes.ARRAY)
+    @JdbcTypeCode(SqlTypes.ARRAY) //указывает не создавать отдельную таблицу для массива, а в одну ячейку все строки, также гарантирует порядок элементов
     @Column(columnDefinition = "text[]")
     private List<String> arguments;
     private Boolean negate;
 
-    @JsonIgnore
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "product_recommendation_rule_id", nullable = false)
-    private ProductRecommendationRule productRecommendationRule;
+    @JsonIgnore//для предотвращения попадания продукта рекомендации в json ответ в числе полей правила
+    @ManyToOne(fetch = FetchType.LAZY) //При запросе правила из таблицы, она не будет подтягивать продукт рекомендации вместе с правилом fetch = FetchType.LAZY
+    @JoinColumn(name = "product_recommendation_id", nullable = false)
+    private ProductRecommendation productRecommendation;
 
     private static final Map<QueryTypes, BiFunction<UserInformation, List<String>, Boolean>> functionMap = Map.of(
+            //Список запрос (query) -> используемая функция
             USER_OF, Rule::checkUserOf
             , ACTIVE_USER_OF, Rule::checkActiveUserOf
             , TRANSACTION_SUM_COMPARE, Rule::compareTransactionSums
@@ -49,7 +50,8 @@ public class Rule {
             , "<=", (a, b) -> a <= b
     );
 
-
+    //Основной метод, который дает boolean верно ли правило для юзера. Вызывает мапу, где в зависимости от query (ключа) выбирает подходящую статичную функцию для данного правила.
+    //negate при true меняет ответ на противоположный. ^ это XOR исключающее ИЛИ: 1^1 = 0, 1^0 = 0, 0^1 = 1, 0^0 = 0
     public boolean check(UserInformation userInformation) {
         return functionMap.get(query).apply(userInformation, arguments) ^ negate;
     }
@@ -119,8 +121,8 @@ public class Rule {
         return negate;
     }
 
-    public ProductRecommendationRule getProductRecommendationRule() {
-        return productRecommendationRule;
+    public ProductRecommendation getProductRecommendation() {
+        return productRecommendation;
     }
 
 
@@ -136,7 +138,7 @@ public class Rule {
         this.negate = negate;
     }
 
-    public void setProductRecommendationRule(ProductRecommendationRule productRecommendationRule) {
-        this.productRecommendationRule = productRecommendationRule;
+    public void setProductRecommendation(ProductRecommendation productRecommendation) {
+        this.productRecommendation = productRecommendation;
     }
 }

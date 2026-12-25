@@ -1,6 +1,6 @@
 package com.credit.recommendations.main.controller;
 
-import com.credit.recommendations.main.model.ProductRecommendationRule;
+import com.credit.recommendations.main.model.ProductRecommendation;
 import com.credit.recommendations.main.model.dto.controller.UserRecommendationsDto;
 import com.credit.recommendations.main.service.RecommendationService;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +18,7 @@ public class RecommendationController {
         this.recommendationService = recommendationService;
     }
 
+
     @GetMapping("/recommendation/{userId}")
     public ResponseEntity<UserRecommendationsDto> getUserRecommendations(@PathVariable UUID userId) {
 
@@ -25,12 +26,12 @@ public class RecommendationController {
     }
 
     @PostMapping("/rule")
-    public ProductRecommendationRule postProductRecommendationRule(@RequestBody ProductRecommendationRule productRecommendationRule) {
-        return recommendationService.saveRecommendation(productRecommendationRule);
+    public ProductRecommendation saveProductRecommendationRule(@RequestBody ProductRecommendation productRecommendation) {
+        return recommendationService.saveRecommendation(productRecommendation);
     }
 
     @GetMapping("/rule")
-    public ResponseEntity<Collection<ProductRecommendationRule>> getProductRecommendationRule(){
+    public ResponseEntity<Collection<ProductRecommendation>> getProductRecommendationRule(){
         return ResponseEntity.ok(recommendationService.getAll());
     }
 

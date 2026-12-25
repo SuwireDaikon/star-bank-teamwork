@@ -10,9 +10,16 @@ import java.util.*;
 
 public class UserInformation {
 
+    //КЛЮЧ - пара (ТИП ПРОДУКТА, ТИП ТРАНЗАКЦИИ), ЗНАЧЕНИЕ - сумма всех транзакций по паре (ТИП ПРОДУКТА, ТИП ТРАНЗАКЦИИ)
     private final HashMap<UserProductTypeTransactionTypeDto, Integer> transactionSumMap = new HashMap<>();
+
+    //КЛЮЧ - пара (ТИП ПРОДУКТА, ТИП ТРАНЗАКЦИИ), ЗНАЧЕНИЕ - количество транзакций по паре (ТИП ПРОДУКТА, ТИП ТРАНЗАКЦИИ)
     private final HashMap<UserProductTypeTransactionTypeDto, Integer> transactionCountMap = new HashMap<>();
+
+    //Использованные типы продуктов
     private final Set<String> usedProductTypes = new HashSet<>();
+
+    //Использованные типы транзакций
     private final Set<String> usedTransactionTypes = new HashSet<>();
 
     public UserInformation(UUID userId, RecommendationsRepository recommendationsRepository) {
@@ -26,6 +33,7 @@ public class UserInformation {
                 );
     }
 
+    //Возвращает количество всех транзакций, вне зависимости от типа транзакции, по типу продукта.
     public int getAllTransactionTypesCountByProductType(String productType) {
         return usedTransactionTypes.stream()
                 .mapToInt(t -> transactionCountMap.getOrDefault(new UserProductTypeTransactionTypeDto(productType, t), 0))
