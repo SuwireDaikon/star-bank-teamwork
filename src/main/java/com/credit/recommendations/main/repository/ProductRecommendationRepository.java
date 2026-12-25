@@ -6,6 +6,6 @@ import org.springframework.stereotype.Repository;
 
 
 @Repository
-public interface ProductRecommendationRulesRepository extends JpaRepository<ProductRecommendation, Long> {
+public interface ProductRecommendationRepository extends JpaRepository<ProductRecommendation, Long> {
 
 }
