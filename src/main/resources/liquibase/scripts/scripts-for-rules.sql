@@ -40,3 +40,6 @@ alter table rule alter column query type varchar(50)
 --changeset adenis:9
 create sequence product_recommendation_rule_seq start with 1 increment by 50;
 create sequence rule_seq start with 1 increment by 50;
+
+--changeset adenis:10
+alter table recommendations_id_and_rules_id rename column product_id to product_recommendation_rule_id;

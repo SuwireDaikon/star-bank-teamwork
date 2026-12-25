@@ -34,7 +34,7 @@ public class Rule {
     @JoinTable(
             name = "recommendations_id_and_rules_id",
             joinColumns = @JoinColumn(name = "rule_id"),
-            inverseJoinColumns = @JoinColumn(name = "product_id"))
+            inverseJoinColumns = @JoinColumn(name = "product_recommendation_rule_id"))
     private ProductRecommendationRule productRecommendationRule;
 
 //    private static final Logger logger = LoggerFactory.getLogger(Rule.class);
