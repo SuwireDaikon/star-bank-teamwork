@@ -19,9 +19,9 @@ public class InvestFiveHundredRule implements RecommendationRuleSet {
      */
     @Override
     public Optional<ProductDto> checkRecommendationByUserInformation(UserInformation userInformation) {
-        if(userInformation.isUsedProductType(DEBIT)
+        if (userInformation.isUsedProductType(DEBIT)
                 && !userInformation.isUsedProductType(INVEST)
-                && userInformation.getSum(SAVING, DEPOSIT) > 1000){
+                && userInformation.getSum(SAVING, DEPOSIT) > 1000) {
             return Optional.of(new ProductDto(
                     "Invest 500"
                     , UUID.fromString("147f6a0f-3b91-413b-ab99-87f081d60d5a")
@@ -31,7 +31,7 @@ public class InvestFiveHundredRule implements RecommendationRuleSet {
                      Пополните счет до конца года и получите выгоду в виде вычета на взнос в следующем налоговом периоде.\
                      Не упустите возможность разнообразить свой портфель, снизить риски и следить за актуальными рыночными тенденциями.\
                      Откройте ИИС сегодня и станьте ближе к финансовой независимости!"""));
-        }else {
+        } else {
             return Optional.empty();
         }
     }

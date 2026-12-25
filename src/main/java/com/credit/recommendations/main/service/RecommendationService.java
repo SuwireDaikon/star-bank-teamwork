@@ -25,29 +25,26 @@ public class RecommendationService {
         this.productRecommendationRulesRepository = productRecommendationRulesRepository;
     }
 
-    public UserRecommendationsDto getUserRecommendationsDTO (UUID userId){
+    public UserRecommendationsDto getUserRecommendationsDTO(UUID userId) {
 
         UserInformation userInformation = new UserInformation(userId, recommendationsRepository);
 
-        //Поиск рекомендаций по старым правилам, списку интерфейса RecommendationRuleSet
         Set<ProductDto> userRecommendationsSet = recommendationRuleSet.stream()
-                        .map(r -> r.checkRecommendationByUserInformation(userInformation))
-                        .flatMap(Optional::stream)
-                        .collect(Collectors.toSet());
+                .map(r -> r.checkRecommendationByUserInformation(userInformation))
+                .flatMap(Optional::stream)
+                .collect(Collectors.toSet());
 
-        //поиск по правилам рекомендаций из базы данных
+        //поиск по правилам рекомендаций из базы данных PostgreSQL
         Set<ProductDto> userRecommendationsSetTwo = productRecommendationRulesRepository.findAll().stream()
                 .filter(p -> p.getRecommendationRules().stream().allMatch(r -> r.check(userInformation)))
                 .map(ProductRecommendationRule::toDto).collect(Collectors.toSet());
 
-        //Слияние результатов старого поиска в сет результатов нового поиска
         userRecommendationsSetTwo.addAll(userRecommendationsSet);
 
         return new UserRecommendationsDto(userId, userRecommendationsSetTwo);
     }
 
-    public ProductRecommendationRule saveRecommendation (ProductRecommendationRule productRecommendationRule) {
-        //Выставление связи между правилами и рекомендациями продуктов. Так как не делает это автоматически
+    public ProductRecommendationRule saveRecommendation(ProductRecommendationRule productRecommendationRule) {
         productRecommendationRule.getRecommendationRules().forEach(r -> r.setProductRecommendationRule(productRecommendationRule));
         return productRecommendationRulesRepository.save(productRecommendationRule);
     }
@@ -56,7 +53,7 @@ public class RecommendationService {
         return productRecommendationRulesRepository.findAll();
     }
 
-    public void deteleById(long id) {
+    public void deleteById(long id) {
         productRecommendationRulesRepository.deleteById(id);
     }
 }

@@ -25,9 +25,10 @@ public class UserInformation {
                         }
                 );
     }
-    public int getAllTransactionTypesCountByProductType (String productType){
+
+    public int getAllTransactionTypesCountByProductType(String productType) {
         return usedTransactionTypes.stream()
-                .mapToInt(t -> transactionCountMap.getOrDefault(new UserProductTypeTransactionTypeDto(productType, t),0))
+                .mapToInt(t -> transactionCountMap.getOrDefault(new UserProductTypeTransactionTypeDto(productType, t), 0))
                 .sum();
     }
 
@@ -35,13 +36,13 @@ public class UserInformation {
         return usedProductTypes.contains(productType);
     }
 
-    public int getSum(String productType, String transactionType){
+    public int getSum(String productType, String transactionType) {
         //Если транзакций не найдено, возвращает 0
         return transactionSumMap.getOrDefault(new UserProductTypeTransactionTypeDto(productType, transactionType), 0);
     }
 
     public int getSum(ProductType productType, TransactionType transactionType) {
-        return getSum(productType.name(),transactionType.name());
+        return getSum(productType.name(), transactionType.name());
     }
 
     public boolean isUsedProductType(ProductType productName) {

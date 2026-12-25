@@ -39,10 +39,12 @@ public class ProductRecommendationRule {
 
 
     public ProductDto toDto() {
-        return new ProductDto(productName,productId,productText);
+        return new ProductDto(productName, productId, productText);
     }
 
-    public ProductRecommendationRule(){}
+    public ProductRecommendationRule() {
+    }
+
     public void setRecommendationRules(Set<Rule> recommendationRules) {
         this.recommendationRules = recommendationRules;
     }
@@ -50,29 +52,34 @@ public class ProductRecommendationRule {
     public long getId() {
         return id;
     }
+
     public void setId(long id) {
         this.id = id;
     }
+
     public void setProductText(String productText) {
         this.productText = productText;
     }
+
     public String getProductText() {
         return productText;
     }
+
     public void setProductName(String productName) {
         this.productName = productName;
     }
+
     public String getProductName() {
         return productName;
     }
+
     public void setProductId(UUID productId) {
         this.productId = productId;
     }
+
     public UUID getProductId() {
         return productId;
     }
-
-
 
 
     @Override

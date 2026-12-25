@@ -19,12 +19,12 @@ public class SimpleCreditRule implements RecommendationRuleSet {
      */
     @Override
     public Optional<ProductDto> checkRecommendationByUserInformation(UserInformation userInformation) {
-        if( !userInformation.isUsedProductType(CREDIT)
+        if (!userInformation.isUsedProductType(CREDIT)
                 && userInformation.getSum(DEBIT, DEPOSIT) > userInformation.getSum(DEBIT, WITHDRAW)
-                && userInformation.getSum(DEBIT, WITHDRAW) > 100_000){
+                && userInformation.getSum(DEBIT, WITHDRAW) > 100_000) {
             return Optional.of(new ProductDto("Простой кредит"
                     , UUID.fromString("ab138afb-f3ba-4a93-b74f-0fcee86d447f")
-            , """
+                    , """
                     Откройте мир выгодных кредитов с нами!
                     
                     Ищете способ быстро и без лишних хлопот получить нужную сумму? Тогда наш выгодный кредит — именно то, что вам нужно!\
@@ -40,7 +40,7 @@ public class SimpleCreditRule implements RecommendationRuleSet {
                      покупку недвижимости, автомобиля, образование, лечение и многое другое.
                     
                     Не упустите возможность воспользоваться выгодными условиями кредитования от нашей компании!"""));
-        }else {
+        } else {
             return Optional.empty();
         }
     }

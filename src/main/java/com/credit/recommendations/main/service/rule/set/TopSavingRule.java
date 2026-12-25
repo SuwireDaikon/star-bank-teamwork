@@ -11,7 +11,7 @@ import static com.credit.recommendations.main.model.enums.ProductType.*;
 import static com.credit.recommendations.main.model.enums.TransactionType.*;
 
 @Component
-public class TopSavingRule implements RecommendationRuleSet{
+public class TopSavingRule implements RecommendationRuleSet {
     /**
      * 1) Пользователь использует как минимум один продукт с типом DEBIT. <br>
      * 2) Сумма пополнений по всем продуктам типа DEBIT больше или равна 50 000 ₽ ИЛИ Сумма пополнений по всем продуктам типа SAVING больше или равна 50 000 ₽.<br>
@@ -19,13 +19,13 @@ public class TopSavingRule implements RecommendationRuleSet{
      */
     @Override
     public Optional<ProductDto> checkRecommendationByUserInformation(UserInformation userInformation) {
-        if(userInformation.isUsedProductType(DEBIT)
-        && ((userInformation.getSum(DEBIT, DEPOSIT) >= 50_000) || (userInformation.getSum(SAVING, DEPOSIT) >= 50_000))
-        && userInformation.getSum(DEBIT, DEPOSIT) > userInformation.getSum(DEBIT, WITHDRAW)
-        ){
+        if (userInformation.isUsedProductType(DEBIT)
+                && ((userInformation.getSum(DEBIT, DEPOSIT) >= 50_000) || (userInformation.getSum(SAVING, DEPOSIT) >= 50_000))
+                && userInformation.getSum(DEBIT, DEPOSIT) > userInformation.getSum(DEBIT, WITHDRAW)
+        ) {
             return Optional.of(new ProductDto("Top Saving"
                     , UUID.fromString("59efc529-2fff-41af-baff-90ccd7402925")
-            , """
+                    , """
                     Откройте свою собственную «Копилку» с нашим банком! \
                     «Копилка» — это уникальный банковский инструмент, который поможет вам легко и удобно накапливать деньги на важные цели. \
                     Больше никаких забытых чеков и потерянных квитанций — всё под контролем!
@@ -42,7 +42,7 @@ public class TopSavingRule implements RecommendationRuleSet{
                      возможен только через мобильное приложение или интернет-банкинг.
                     
                     Начните использовать «Копилку» уже сегодня и станьте ближе к своим финансовым целям!"""));
-        }else {
+        } else {
             return Optional.empty();
         }
     }
