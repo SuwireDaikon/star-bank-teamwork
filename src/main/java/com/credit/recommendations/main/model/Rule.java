@@ -73,7 +73,7 @@ public class Rule {
      */
     private static boolean checkActiveUserOf(UserInformation userInformation, List<String> args) {
         String productType = args.getFirst();
-        return userInformation.getAllTransactionTypesCountByProductType(productType) >= 5;
+        return userInformation.getTotalTransactionsCountByProductType(productType) >= 5;
     }
 
     /**
