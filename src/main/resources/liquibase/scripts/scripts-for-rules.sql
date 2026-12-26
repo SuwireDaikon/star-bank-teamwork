@@ -1,18 +1,12 @@
 --liquibase formatted sql
 
 --changeset adenis:1
-create table recommendation_rules (
+create table product_recommendation (
+product_name varchar(50) not null,
+product_id uuid not null,
+product_text text not null,
 id bigint primary key
-
 );
---changeset adenis:2
-
-alter table recommendation_rules rename to product_recommendation;
-
-alter table product_recommendation
-add column product_name varchar(50) not null
-,add column product_id uuid not null
-,add column product_text text not null;
 
 create table rule (
 id bigint primary key,
