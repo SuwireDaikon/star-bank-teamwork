@@ -1,6 +1,7 @@
 package com.credit.recommendations.main.model;
 
 import com.credit.recommendations.main.model.dto.repository.UserProductTypeTransactionTypeDto;
+import com.credit.recommendations.main.model.dto.repository.UserTransactionInformationDto;
 import com.credit.recommendations.main.model.enums.ProductType;
 import com.credit.recommendations.main.model.enums.TransactionType;
 import com.credit.recommendations.main.repository.RecommendationsRepository;
@@ -13,31 +14,25 @@ public class UserInformation {
     //КЛЮЧ - пара (ТИП ПРОДУКТА, ТИП ТРАНЗАКЦИИ), ЗНАЧЕНИЕ - сумма всех транзакций по паре (ТИП ПРОДУКТА, ТИП ТРАНЗАКЦИИ)
     private final HashMap<UserProductTypeTransactionTypeDto, Integer> transactionSumMap = new HashMap<>();
 
-    //КЛЮЧ - пара (ТИП ПРОДУКТА, ТИП ТРАНЗАКЦИИ), ЗНАЧЕНИЕ - количество транзакций по паре (ТИП ПРОДУКТА, ТИП ТРАНЗАКЦИИ)
-    private final HashMap<UserProductTypeTransactionTypeDto, Integer> transactionCountMap = new HashMap<>();
+    //КЛЮЧ - ТИП ПРОДУКТА, ЗНАЧЕНИЕ - количество транзакций по типу продукта
+    private final HashMap<String, Integer>  everyTransactionCountByProductType = new HashMap<>();
 
     //Использованные типы продуктов
     private final Set<String> usedProductTypes = new HashSet<>();
 
-    //Использованные типы транзакций
-    private final Set<String> usedTransactionTypes = new HashSet<>();
-
     public UserInformation(UUID userId, RecommendationsRepository recommendationsRepository) {
-        recommendationsRepository.getUserTransactionsInformationSum(userId)
-                .forEach(u -> {
-                            this.transactionCountMap.put(u.userProductTypeTransactionTypeDto(), u.count());
-                            this.transactionSumMap.put(u.userProductTypeTransactionTypeDto(), u.amount());
-                            this.usedProductTypes.add(u.userProductTypeTransactionTypeDto().productType());
-                            this.usedTransactionTypes.add(u.userProductTypeTransactionTypeDto().TransactionType());
-                        }
-                );
+
+        for(UserTransactionInformationDto u : recommendationsRepository.getUserTransactionsInformationSum(userId)){
+            UserProductTypeTransactionTypeDto k = u.userProductTypeTransactionTypeDto();
+            this.transactionSumMap.put(k, u.amount());
+            this.usedProductTypes.add(k.productType());
+            this.everyTransactionCountByProductType.merge(k.productType(), u.count(), Integer::sum);
+        }
     }
 
     //Возвращает количество всех транзакций, вне зависимости от типа транзакции, по типу продукта.
-    public int getAllTransactionTypesCountByProductType(String productType) {
-        return usedTransactionTypes.stream()
-                .mapToInt(t -> transactionCountMap.getOrDefault(new UserProductTypeTransactionTypeDto(productType, t), 0))
-                .sum();
+    public int getTotalTransactionsCountByProductType(String productType) {
+        return everyTransactionCountByProductType.getOrDefault(productType, 0);
     }
 
     public boolean isUsedProductType(String productType) {
