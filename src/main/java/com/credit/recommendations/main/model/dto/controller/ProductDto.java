@@ -16,5 +16,4 @@ public record ProductDto(String name, UUID id, String description) {
     public String description() {
         return description;
     }
-
 }

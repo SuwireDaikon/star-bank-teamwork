@@ -2,7 +2,7 @@ package com.credit.recommendations.main.model.dto.controller;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -16,7 +16,7 @@ import java.util.UUID;
  * }
  */
 
-public record UserRecommendationsDto(UUID userId, List<ProductDto> recommendations) {
+public record UserRecommendationsDto(UUID userId, Set<ProductDto> recommendations) {
 
 
     @Override
