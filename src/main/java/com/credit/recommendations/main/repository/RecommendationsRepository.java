@@ -24,7 +24,7 @@ public class RecommendationsRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    Cache<UUID, List<UserTransactionInformationDto>> cacheForUserTransactionInformation = Caffeine.newBuilder().maximumSize(200).build();
+    private final Cache<UUID, List<UserTransactionInformationDto>> cacheForUserTransactionInformation = Caffeine.newBuilder().maximumSize(200).build();
 
     /**
      * @Return возвращает DTO объекты содержащие<br>
