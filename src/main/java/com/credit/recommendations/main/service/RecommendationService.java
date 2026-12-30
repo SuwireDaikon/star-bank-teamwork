@@ -138,15 +138,6 @@ public class RecommendationService {
             rule.setProductRecommendation(productRecommendation);
         }
 
-        //Проверка на наличие такой же рекомендации в кеше БД
-        //Тогда не сохраняется и возвращается рекомендация из кеша БД
-        for (ProductRecommendation recommendationInCache : getAllProductRecommendationsCached()) {
-            if (recommendationInCache.equals(productRecommendation)) {
-                return recommendationInCache;
-            }
-        }
-
-
         //Сохранение
         ProductRecommendation saved = productRecommendationRepository.save(productRecommendation);
         //Внесение в таблицу stats
