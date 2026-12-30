@@ -9,6 +9,7 @@ import org.hibernate.type.SqlTypes;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.BiFunction;
 
 
@@ -18,8 +19,8 @@ import static com.credit.recommendations.main.model.enums.QueryTypes.*;
 public class Rule {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
-    @Column(nullable = false)
-    private Long id;
+    @JsonIgnore
+    private long id;
 
     @Enumerated(EnumType.STRING)//Указывает, что должно храниться как string в БД
     private QueryTypes query;
@@ -27,7 +28,7 @@ public class Rule {
     @JdbcTypeCode(SqlTypes.ARRAY) //указывает не создавать отдельную таблицу для массива, а в одну ячейку все строки, также гарантирует порядок элементов
     @Column(columnDefinition = "text[]")
     private List<String> arguments;
-    private Boolean negate;
+    private boolean negate;
 
     @JsonIgnore//для предотвращения попадания продукта рекомендации в json ответ в числе полей правила
     @ManyToOne(fetch = FetchType.LAZY) //При запросе правила из таблицы, она не будет подтягивать продукт рекомендации вместе с правилом fetch = FetchType.LAZY
@@ -39,8 +40,9 @@ public class Rule {
             USER_OF, Rule::checkUserOf
             , ACTIVE_USER_OF, Rule::checkActiveUserOf
             , TRANSACTION_SUM_COMPARE, Rule::compareTransactionSums
-            , TRANSACTION_SUM_COMPARE_DEPOSIT_WITHDRAW, Rule::compareSumsDepostWithdraw
+            , TRANSACTION_SUM_COMPARE_DEPOSIT_WITHDRAW, Rule::compareSumsDepositWithdraw
     );
+
 
     private static final Map<String, BiFunction<Integer, Integer, Boolean>> compareByStringOperatorMap = Map.of(
             ">", (a, b) -> a > b
@@ -49,6 +51,9 @@ public class Rule {
             , ">=", (a, b) -> a >= b
             , "<=", (a, b) -> a <= b
     );
+    public static boolean isUnsupportedOperatorInCompareMap(String operator){
+        return !compareByStringOperatorMap.containsKey(operator);
+    }
 
     //Основной метод, который дает boolean верно ли правило для юзера. Вызывает мапу, где в зависимости от query (ключа) выбирает подходящую статичную функцию для данного правила.
     //negate при true меняет ответ на противоположный; ^ это XOR исключающее ИЛИ: 1^1 = 0, 1^0 = 1, 0^1 = 1, 0^0 = 0
@@ -99,7 +104,7 @@ public class Rule {
      * Этот запрос сравнивает сумму всех транзакций типа DEPOSIT с суммой всех транзакций типа WITHDRAW по продукту X.<br>
      * Где X — первый аргумент запроса, а операция сравнения — второй аргумент запроса.
      */
-    private static boolean compareSumsDepostWithdraw(UserInformation userInformation, List<String> args) {
+    private static boolean compareSumsDepositWithdraw(UserInformation userInformation, List<String> args) {
         String productType = args.get(0);
         String operator = args.get(1);
         return compareByStringOperatorMap.get(operator).apply
@@ -140,5 +145,18 @@ public class Rule {
 
     public void setProductRecommendation(ProductRecommendation productRecommendation) {
         this.productRecommendation = productRecommendation;
+    }
+
+    //Сравнение по всем полям кроме id, если логика - правила совпадают. Сравнение по продукту невозможно fetch = FetchType.LAZY
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Rule rule = (Rule) o;
+        return query == rule.query && Objects.equals(arguments, rule.arguments) && Objects.equals(negate, rule.negate);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(query, arguments, negate);
     }
 }

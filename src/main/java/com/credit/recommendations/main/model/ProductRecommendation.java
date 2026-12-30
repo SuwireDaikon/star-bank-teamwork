@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -19,11 +20,9 @@ public class ProductRecommendation {
     @Column(name = "product_name")
     @JsonProperty("product_name")
     private String productName;
-
     @Column(name = "product_id")
     @JsonProperty("product_id")
     private UUID productId;
-
     @Column(name = "product_text")
     @JsonProperty("product_text")
     private String productText;
@@ -84,15 +83,16 @@ public class ProductRecommendation {
         return productId;
     }
 
+    //Продукты рекомендации равны, если равны их имена, id, описание, списки правил
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        ProductRecommendation that = (ProductRecommendation) o;
+        return Objects.equals(productName, that.productName) && Objects.equals(productId, that.productId) && Objects.equals(productText, that.productText) && Objects.equals(recommendationRules, that.recommendationRules);
+    }
 
     @Override
-    public String toString() {
-        return "ProductRecommendationRule{" +
-                "id=" + id +
-                ", productName='" + productName + '\'' +
-                ", productId=" + productId +
-                ", productText='" + productText + '\'' +
-                ", recommendationRules=" + recommendationRules +
-                '}';
+    public int hashCode() {
+        return Objects.hash(productName, productId, productText, recommendationRules);
     }
 }

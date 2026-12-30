@@ -2,6 +2,7 @@ package com.credit.recommendations.main.controller;
 
 import com.credit.recommendations.main.model.ProductRecommendation;
 import com.credit.recommendations.main.model.dto.controller.UserRecommendationsDto;
+import com.credit.recommendations.main.model.dto.controller.Stats;
 import com.credit.recommendations.main.service.RecommendationService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,17 +23,22 @@ public class RecommendationController {
     @GetMapping("/recommendation/{userId}")
     public ResponseEntity<UserRecommendationsDto> getUserRecommendations(@PathVariable UUID userId) {
 
-        return ResponseEntity.ok(recommendationService.getUserRecommendationsDTO(userId));
+        return ResponseEntity.ok(recommendationService.getUserRecommendationsDto(userId));
     }
 
     @PostMapping("/rule")
     public ProductRecommendation saveProductRecommendationRule(@RequestBody ProductRecommendation productRecommendation) {
-        return recommendationService.saveRecommendation(productRecommendation);
+        return recommendationService.validateAndSaveRecommendation(productRecommendation);
     }
 
     @GetMapping("/rule")
     public ResponseEntity<Collection<ProductRecommendation>> getProductRecommendationRule(){
-        return ResponseEntity.ok(recommendationService.getAll());
+        return ResponseEntity.ok(recommendationService.getAllProductRecommendationsCached());
+    }
+
+    @GetMapping("/rule/stats")
+    public ResponseEntity<Stats> getProductRecommendationsStats(){
+        return ResponseEntity.ok(recommendationService.getProductRecommendationStats());
     }
 
     @DeleteMapping("/rule/{id}")

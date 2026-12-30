@@ -20,3 +20,11 @@ create index idx_rule_product_recommendation_id ON rule (product_recommendation_
 
 create sequence product_recommendation_seq start with 1 increment by 50;
 create sequence rule_seq start with 1 increment by 50;
+
+--changeset adenis:2
+alter table rule alter column query set not null;
+
+create table stat(
+product_recommendation_id bigint primary key references product_recommendation(id) on delete cascade,
+counter bigint not null
+)
