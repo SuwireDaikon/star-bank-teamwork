@@ -5,3 +5,5 @@
 - **Тесты:** `SimpleCreditRuleTest` (15/15), `RecommendationServiceTest` (13/13), `RuleTest` (динамические правила / `QueryTypes`)
 - **Изменения:** только `src/test`, код в `src/main`, `pom.xml` и `mvnw` не трогали; локальный `smoke_rules.sh` удалён, дерево чистое
 - **Известный блокер:** падение запуска контекста / `DemoApplicationTests` на PostgreSQL/Liquibase вынесено в `#20`
+
+* **issue#20** решена фиксом fix/postgres-liquibase-auth-20.
