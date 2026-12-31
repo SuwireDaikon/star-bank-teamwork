@@ -1,13 +1,13 @@
 package com.credit.recommendations.main.controller;
 
 import com.credit.recommendations.main.model.ProductRecommendation;
+import com.credit.recommendations.main.model.dto.controller.RulesResponseDto;
 import com.credit.recommendations.main.model.dto.controller.UserRecommendationsDto;
 import com.credit.recommendations.main.model.dto.controller.Stats;
 import com.credit.recommendations.main.service.RecommendationService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Collection;
 import java.util.UUID;
 
 @RestController
@@ -32,8 +32,8 @@ public class RecommendationController {
     }
 
     @GetMapping("/rule")
-    public ResponseEntity<Collection<ProductRecommendation>> getProductRecommendationRule(){
-        return ResponseEntity.ok(recommendationService.getAllProductRecommendationsCached());
+    public ResponseEntity<RulesResponseDto> getProductRecommendationRule(){
+        return ResponseEntity.ok(new RulesResponseDto(recommendationService.getAllProductRecommendationsCached()));
     }
 
     @GetMapping("/rule/stats")
