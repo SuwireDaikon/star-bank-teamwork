@@ -70,11 +70,11 @@ public class RecommendationService {
      */
     public String getTextHtmlRecommendationsByUsername(String username) {
         //Проверка на наличие только 1 человека под username, если не 1, то не найден
-        List<UserIdsNamesInformation> usersIdsNamesInformation = userInformationService.getUserSummariesByUsername(username);
+        Set<UserIdsNamesInformation> usersIdsNamesInformation = userInformationService.getUserSummariesByUsername(username);
         if (usersIdsNamesInformation.size() != 1) {
             return "Пользователь не найден";
         }
-        UserIdsNamesInformation oneUser = usersIdsNamesInformation.getFirst();
+        UserIdsNamesInformation oneUser = usersIdsNamesInformation.stream().findFirst().get();
         Set<ProductDto> products = this.getUserRecommendationsDto(oneUser.userId());
 
         //Если продуктов для пользователя не нашлось.

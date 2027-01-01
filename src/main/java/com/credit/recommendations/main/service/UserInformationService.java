@@ -5,7 +5,8 @@ import com.credit.recommendations.main.model.dto.repository.UserIdsNamesInformat
 import com.credit.recommendations.main.repository.ReadOnlyRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -21,8 +22,8 @@ public class UserInformationService {
         return new TransactionsInformation(userId, readOnlyRepository);
     }
 
-    public List<UserIdsNamesInformation> getUserSummariesByUsername(String username) {
-        return readOnlyRepository.getUserSummariesInformation(username);
+    public Set<UserIdsNamesInformation> getUserSummariesByUsername(String username) {
+        return new HashSet<>(readOnlyRepository.getUserSummariesInformation(username));
     }
 
     public void clearAllCaches() {
