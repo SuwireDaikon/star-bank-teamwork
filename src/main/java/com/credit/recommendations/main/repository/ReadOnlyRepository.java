@@ -1,5 +1,6 @@
 package com.credit.recommendations.main.repository;
 
+import com.credit.recommendations.main.model.dto.repository.UserIdsNamesInformation;
 import com.credit.recommendations.main.model.dto.repository.UserProductTypeTransactionTypeDto;
 import com.credit.recommendations.main.model.dto.repository.UserTransactionInformationDto;
 import com.github.benmanes.caffeine.cache.Cache;
@@ -16,14 +17,23 @@ import java.util.UUID;
 //https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/jdbc/core/JdbcTemplate.html
 //Caffeine
 //https://www.javadoc.io/doc/com.github.ben-manes.caffeine/caffeine/latest/com.github.benmanes.caffeine/com/github/benmanes/caffeine/cache/package-summary.html
+
+/**
+ * Репозиторий для H2 БД в которой содержатся<br>
+ * Информация по продуктам ID ТИП ИМЯ<br>
+ * Информация по транзакциям ID, ID ПРОДУКТА, ID ПОЛЬЗОВАТЕЛЯ, ТИП, СУММА<br>
+ * Информация по пользователям ID, USERNAME, ИМЯ, ФАМИЛИЯ
+ * Информация по координатам
+ *
+ */
+
 @Repository
-public class RecommendationsRepository {
+public class ReadOnlyRepository {
     private final JdbcTemplate jdbcTemplate;
 
-    public RecommendationsRepository(@Qualifier("recommendationsJdbcTemplate") JdbcTemplate jdbcTemplate) {
+    public ReadOnlyRepository(@Qualifier("recommendationsJdbcTemplate") JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
-
     private final Cache<UUID, List<UserTransactionInformationDto>> cacheForUserTransactionInformation = Caffeine.newBuilder().maximumSize(200).build();
 
     /**
@@ -53,5 +63,38 @@ public class RecommendationsRepository {
                         )
                         , id)
         );
+    }
+
+    private final Cache<String, List<UserIdsNamesInformation>> cacheForUserSummariesInformation = Caffeine.newBuilder().maximumSize(25).build();
+
+    /**
+     * @Return возвращает DTO объекты содержащие
+     * UUID пользователя
+     * Имя пользователя
+     * Фамилию пользователя
+     */
+
+    public List<UserIdsNamesInformation> getUserSummariesInformation(String username) {
+        return cacheForUserSummariesInformation.get(username, uname ->
+                jdbcTemplate.query("""
+                                SELECT id, first_name, last_name
+                                FROM users
+                                WHERE username = ?""",
+                        (r, _) -> new UserIdsNamesInformation(
+                                UUID.fromString(r.getString("id"))
+                                , r.getString("first_name")
+                                , r.getString("last_name")
+                        )
+                        , uname));
+    }
+
+
+    //Доступ к кешу
+    public Cache<UUID, List<UserTransactionInformationDto>> getCacheForUserTransactionInformation() {
+        return cacheForUserTransactionInformation;
+    }
+
+    public Cache<String, List<UserIdsNamesInformation>> getCacheForUserSummariesInformation() {
+        return cacheForUserSummariesInformation;
     }
 }

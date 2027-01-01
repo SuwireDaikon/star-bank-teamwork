@@ -35,7 +35,7 @@ public class Rule {
     @JoinColumn(name = "product_recommendation_id", nullable = false)
     private ProductRecommendation productRecommendation;
 
-    private static final Map<QueryTypes, BiFunction<UserInformation, List<String>, Boolean>> functionMap = Map.of(
+    private static final Map<QueryTypes, BiFunction<TransactionsInformation, List<String>, Boolean>> functionMap = Map.of(
             //Список запрос (query) -> используемая функция
             USER_OF, Rule::checkUserOf
             , ACTIVE_USER_OF, Rule::checkActiveUserOf
@@ -57,8 +57,8 @@ public class Rule {
 
     //Основной метод, который дает boolean верно ли правило для юзера. Вызывает мапу, где в зависимости от query (ключа) выбирает подходящую статичную функцию для данного правила.
     //negate при true меняет ответ на противоположный; ^ это XOR исключающее ИЛИ: 1^1 = 0, 1^0 = 1, 0^1 = 1, 0^0 = 0
-    public boolean check(UserInformation userInformation) {
-        return functionMap.get(query).apply(userInformation, arguments) ^ negate;
+    public boolean check(TransactionsInformation transactionsInformation) {
+        return functionMap.get(query).apply(transactionsInformation, arguments) ^ negate;
     }
 
     /**
@@ -66,9 +66,9 @@ public class Rule {
      * Этот запрос проверяет, является ли пользователь, для которого ведется поиск рекомендаций, пользователем продукта X, где X — это первый аргумент запроса.<br>
      * Напомним, что пользователь продукта X — этот пользователь, у которого есть хотя бы одна транзакция по продуктам данного типа X.
      */
-    private static boolean checkUserOf(UserInformation userInformation, List<String> args) {
+    private static boolean checkUserOf(TransactionsInformation transactionsInformation, List<String> args) {
         String productType = args.getFirst();
-        return userInformation.isUsedProductType(productType);
+        return transactionsInformation.isUsedProductType(productType);
     }
 
     /**
@@ -76,9 +76,9 @@ public class Rule {
      * Этот запрос проверяет, является ли пользователь, для которого ведется поиск рекомендаций, активным пользователем продукта X, где X — это первый аргумент запроса.<br>
      * Активный пользователь продукта X — это пользователь, у которого есть хотя бы пять транзакций по продуктам данного типа X.
      */
-    private static boolean checkActiveUserOf(UserInformation userInformation, List<String> args) {
+    private static boolean checkActiveUserOf(TransactionsInformation transactionsInformation, List<String> args) {
         String productType = args.getFirst();
-        return userInformation.getTotalTransactionsCountByProductType(productType) >= 5;
+        return transactionsInformation.getTotalTransactionsCountByProductType(productType) >= 5;
     }
 
     /**
@@ -91,26 +91,26 @@ public class Rule {
      * >= — сумма больше или равна числу C.<br>
      * <= — сумма меньше или равна числу C.
      */
-    private static boolean compareTransactionSums(UserInformation userInformation, List<String> args) {
+    private static boolean compareTransactionSums(TransactionsInformation transactionsInformation, List<String> args) {
         String productType = args.get(0);
         String transactionType = args.get(1);
         String operator = args.get(2);
         int constantNumber = Integer.parseInt(args.get(3));
 
-        return compareByStringOperatorMap.get(operator).apply(userInformation.getSum(productType, transactionType), constantNumber);
+        return compareByStringOperatorMap.get(operator).apply(transactionsInformation.getSum(productType, transactionType), constantNumber);
     }
 
     /**
      * Этот запрос сравнивает сумму всех транзакций типа DEPOSIT с суммой всех транзакций типа WITHDRAW по продукту X.<br>
      * Где X — первый аргумент запроса, а операция сравнения — второй аргумент запроса.
      */
-    private static boolean compareSumsDepositWithdraw(UserInformation userInformation, List<String> args) {
+    private static boolean compareSumsDepositWithdraw(TransactionsInformation transactionsInformation, List<String> args) {
         String productType = args.get(0);
         String operator = args.get(1);
         return compareByStringOperatorMap.get(operator).apply
                 (
-                        userInformation.getSum(productType, TransactionType.DEPOSIT.name()),
-                        userInformation.getSum(productType, TransactionType.WITHDRAW.name())
+                        transactionsInformation.getSum(productType, TransactionType.DEPOSIT.name()),
+                        transactionsInformation.getSum(productType, TransactionType.WITHDRAW.name())
                 );
     }
 

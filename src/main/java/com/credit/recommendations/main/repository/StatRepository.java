@@ -13,15 +13,17 @@ import org.springframework.stereotype.Repository;
 public interface StatRepository extends JpaRepository<Stat, Long> {
 
 
-    /**Увеличивает счетчик на 1 в колонке count на указанный id, передающийся в списке
-     * Приходящие id должны быть отсортированы от меньшего к большему для избежания deadlock*/
+    /**
+     * Увеличивает счетчик на 1 в колонке count на указанный id, передающийся в списке
+     * Приходящие id должны быть отсортированы от меньшего к большему для избежания deadlock
+     */
     @Transactional
     @Modifying
     @Query(value = """
-            UPDATE stat AS s
-            SET counter = counter + 1
-            FROM UNNEST(:ids) AS addUpList(id)
-            WHERE s.product_recommendation_id = addUpList.id
-           """, nativeQuery = true)
+             UPDATE stat AS s
+             SET counter = counter + 1
+             FROM UNNEST(:ids) AS addUpList(id)
+             WHERE s.product_recommendation_id = addUpList.id
+            """, nativeQuery = true)
     void updateCounters(@Param("ids") Long[] ids);
 }

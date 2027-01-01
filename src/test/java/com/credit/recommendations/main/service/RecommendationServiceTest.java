@@ -2,19 +2,19 @@ package com.credit.recommendations.main.service;
 
 import com.credit.recommendations.main.model.ProductRecommendation;
 import com.credit.recommendations.main.model.Rule;
-import com.credit.recommendations.main.model.UserInformation;
 import com.credit.recommendations.main.model.dto.controller.ProductDto;
-import com.credit.recommendations.main.model.dto.controller.UserRecommendationsDto;
 import com.credit.recommendations.main.repository.ProductRecommendationRepository;
-import com.credit.recommendations.main.repository.RecommendationsRepository;
+import com.credit.recommendations.main.repository.StatRepository;
 import com.credit.recommendations.main.service.rule.set.RecommendationRuleSet;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
+import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.util.*;
 
@@ -28,10 +28,13 @@ class RecommendationServiceTest {
     private RecommendationService service;
 
     @Mock
-    private RecommendationsRepository recommendationsRepository;
+    private ProductRecommendationRepository productRecommendationRepository;
 
     @Mock
-    private ProductRecommendationRepository productRecommendationRepository;
+    private UserInformationService userInformationService;
+
+    @Mock
+    private StatRepository statRepository;
 
     @Mock
     private RecommendationRuleSet ruleSet1;
@@ -39,19 +42,22 @@ class RecommendationServiceTest {
     @Mock
     private RecommendationRuleSet ruleSet2;
 
+
     @BeforeEach
     void setUp() {
         service = new RecommendationService(
                 List.of(ruleSet1, ruleSet2),
-                recommendationsRepository,
-                productRecommendationRepository
+                productRecommendationRepository,
+                statRepository,
+                userInformationService
+
         );
     }
 
-    // ==================== getUserRecommendationsDTO ====================
+    // ==================== getUserRecommendationsDto ====================
 
     @Nested
-    @DisplayName("getUserRecommendationsDTO")
+    @DisplayName("getUserRecommendationsDto")
     class GetUserRecommendationsDTO {
 
         @Test
@@ -60,9 +66,9 @@ class RecommendationServiceTest {
             UUID userId = UUID.randomUUID();
 
             // Статическое правило 1 возвращает рекомендацию, правило 2 — нет
-            when(ruleSet1.checkRecommendationByUserInformation(any())).thenReturn(
+            when(ruleSet1.checkRecommendationByTransactionsInformation(any())).thenReturn(
                     Optional.of(new ProductDto("Top Saving", UUID.randomUUID(), "desc")));
-            when(ruleSet2.checkRecommendationByUserInformation(any())).thenReturn(Optional.empty());
+            when(ruleSet2.checkRecommendationByTransactionsInformation(any())).thenReturn(Optional.empty());
 
             // Динамическое правило из БД возвращает рекомендацию
             ProductRecommendation dbRec = mock(ProductRecommendation.class);
@@ -73,17 +79,17 @@ class RecommendationServiceTest {
             // Rule.check вернёт true — правило сработает
             when(dbRec.getRecommendationRules().iterator().next().check(any())).thenReturn(true);
 
-            UserRecommendationsDto result = service.getUserRecommendationsDTO(userId);
+            Set<ProductDto> result = service.getUserRecommendationsDto(userId);
 
-            assertThat(result.userId()).isEqualTo(userId);
-            assertThat(result.recommendations()).hasSize(2);
-            assertThat(result.recommendations())
+            assertThat(result).hasSize(2);
+            assertThat(result)
                     .extracting(ProductDto::name)
                     .containsExactlyInAnyOrder("Top Saving", "DB Rec");
 
-            verify(recommendationsRepository).getUserTransactionsInformationSum(userId);
-            verify(ruleSet1).checkRecommendationByUserInformation(any());
-            verify(ruleSet2).checkRecommendationByUserInformation(any());
+            verify(userInformationService).getTransactionInformation(userId);
+            verify(statRepository).updateCounters(any());
+            verify(ruleSet1).checkRecommendationByTransactionsInformation(any());
+            verify(ruleSet2).checkRecommendationByTransactionsInformation(any());
             verify(productRecommendationRepository).findAll();
         }
 
@@ -92,18 +98,18 @@ class RecommendationServiceTest {
         void noRulesMatchAndDbEmpty() {
             UUID userId = UUID.randomUUID();
 
-            when(ruleSet1.checkRecommendationByUserInformation(any())).thenReturn(Optional.empty());
-            when(ruleSet2.checkRecommendationByUserInformation(any())).thenReturn(Optional.empty());
+            when(ruleSet1.checkRecommendationByTransactionsInformation(any())).thenReturn(Optional.empty());
+            when(ruleSet2.checkRecommendationByTransactionsInformation(any())).thenReturn(Optional.empty());
             when(productRecommendationRepository.findAll()).thenReturn(Collections.emptyList());
 
-            UserRecommendationsDto result = service.getUserRecommendationsDTO(userId);
+            Set<ProductDto> result = service.getUserRecommendationsDto(userId);
 
-            assertThat(result.userId()).isEqualTo(userId);
-            assertThat(result.recommendations()).isEmpty();
+            assertThat(result).isEmpty();
 
-            verify(recommendationsRepository).getUserTransactionsInformationSum(userId);
-            verify(ruleSet1).checkRecommendationByUserInformation(any());
-            verify(ruleSet2).checkRecommendationByUserInformation(any());
+            verify(userInformationService).getTransactionInformation(userId);
+            verify(statRepository).updateCounters(any());
+            verify(ruleSet1).checkRecommendationByTransactionsInformation(any());
+            verify(ruleSet2).checkRecommendationByTransactionsInformation(any());
             verify(productRecommendationRepository).findAll();
         }
 
@@ -112,8 +118,8 @@ class RecommendationServiceTest {
         void emptyRulesListAllMatchVacuousTruth() {
             UUID userId = UUID.randomUUID();
 
-            when(ruleSet1.checkRecommendationByUserInformation(any())).thenReturn(Optional.empty());
-            when(ruleSet2.checkRecommendationByUserInformation(any())).thenReturn(Optional.empty());
+            when(ruleSet1.checkRecommendationByTransactionsInformation(any())).thenReturn(Optional.empty());
+            when(ruleSet2.checkRecommendationByTransactionsInformation(any())).thenReturn(Optional.empty());
 
             // Пустой Set<Rule> → stream().allMatch(...) возвращает true (vacuous truth)
             // Это значит, что ProductRecommendation с пустым списком правил
@@ -123,12 +129,11 @@ class RecommendationServiceTest {
             when(emptyRec.toDto()).thenReturn(new ProductDto("Empty Rules", UUID.randomUUID(), "empty"));
             when(productRecommendationRepository.findAll()).thenReturn(List.of(emptyRec));
 
-            UserRecommendationsDto result = service.getUserRecommendationsDTO(userId);
+            Set<ProductDto> result = service.getUserRecommendationsDto(userId);
 
             // allMatch на пустом stream возвращает true → рекомендация включена
-            assertThat(result.userId()).isEqualTo(userId);
-            assertThat(result.recommendations()).hasSize(1);
-            assertThat(result.recommendations()).anySatisfy(dto -> assertThat(dto.name()).isEqualTo("Empty Rules"));
+            assertThat(result).hasSize(1);
+            assertThat(result).anySatisfy(dto -> assertThat(dto.name()).isEqualTo("Empty Rules"));
         }
 
         @Test
@@ -139,8 +144,8 @@ class RecommendationServiceTest {
 
             ProductDto sameDto = new ProductDto("Same", productId, "same text");
 
-            when(ruleSet1.checkRecommendationByUserInformation(any())).thenReturn(Optional.of(sameDto));
-            when(ruleSet2.checkRecommendationByUserInformation(any())).thenReturn(Optional.empty());
+            when(ruleSet1.checkRecommendationByTransactionsInformation(any())).thenReturn(Optional.of(sameDto));
+            when(ruleSet2.checkRecommendationByTransactionsInformation(any())).thenReturn(Optional.empty());
 
             ProductRecommendation dbRec = mock(ProductRecommendation.class);
             when(dbRec.getRecommendationRules()).thenReturn(Set.of(mock(Rule.class)));
@@ -148,26 +153,26 @@ class RecommendationServiceTest {
             when(productRecommendationRepository.findAll()).thenReturn(List.of(dbRec));
             when(dbRec.getRecommendationRules().iterator().next().check(any())).thenReturn(true);
 
-            UserRecommendationsDto result = service.getUserRecommendationsDTO(userId);
+            Set<ProductDto> result = service.getUserRecommendationsDto(userId);
 
             // Collectors.toSet() убирает дубликаты
-            assertThat(result.recommendations()).hasSize(1);
-            assertThat(result.recommendations()).anySatisfy(dto -> assertThat(dto.name()).isEqualTo("Same"));
+            assertThat(result).hasSize(1);
+            assertThat(result).anySatisfy(dto -> assertThat(dto.name()).isEqualTo("Same"));
         }
 
         @Test
-        @DisplayName("userId корректно передаётся в UserInformation")
+        @DisplayName("userId корректно передаётся в TransactionsInformation")
         void userIdPassedToUserInformation() {
             UUID userId = UUID.randomUUID();
 
-            when(ruleSet1.checkRecommendationByUserInformation(any())).thenReturn(Optional.empty());
-            when(ruleSet2.checkRecommendationByUserInformation(any())).thenReturn(Optional.empty());
+            when(ruleSet1.checkRecommendationByTransactionsInformation(any())).thenReturn(Optional.empty());
+            when(ruleSet2.checkRecommendationByTransactionsInformation(any())).thenReturn(Optional.empty());
             when(productRecommendationRepository.findAll()).thenReturn(Collections.emptyList());
 
-            service.getUserRecommendationsDTO(userId);
+            service.getUserRecommendationsDto(userId);
 
-            // Проверяем, что repository был вызван с правильным userId
-            verify(recommendationsRepository).getUserTransactionsInformationSum(userId);
+            // Проверяем, что сервис был вызван с правильным userId
+            verify(userInformationService).getTransactionInformation(userId);
         }
 
         @Test
@@ -178,8 +183,8 @@ class RecommendationServiceTest {
             ProductDto dto1 = new ProductDto("Rule 1", UUID.randomUUID(), "text1");
             ProductDto dto2 = new ProductDto("Rule 2", UUID.randomUUID(), "text2");
 
-            when(ruleSet1.checkRecommendationByUserInformation(any())).thenReturn(Optional.of(dto1));
-            when(ruleSet2.checkRecommendationByUserInformation(any())).thenReturn(Optional.of(dto2));
+            when(ruleSet1.checkRecommendationByTransactionsInformation(any())).thenReturn(Optional.of(dto1));
+            when(ruleSet2.checkRecommendationByTransactionsInformation(any())).thenReturn(Optional.of(dto2));
 
             ProductRecommendation dbRec = mock(ProductRecommendation.class);
             when(dbRec.getRecommendationRules()).thenReturn(Set.of(mock(Rule.class)));
@@ -187,9 +192,8 @@ class RecommendationServiceTest {
             when(productRecommendationRepository.findAll()).thenReturn(List.of(dbRec));
             when(dbRec.getRecommendationRules().iterator().next().check(any())).thenReturn(true);
 
-            UserRecommendationsDto result = service.getUserRecommendationsDTO(userId);
-
-            assertThat(result.recommendations()).hasSize(3);
+            Set<ProductDto> result = service.getUserRecommendationsDto(userId);
+            assertThat(result).hasSize(3);
         }
     }
 
@@ -210,7 +214,7 @@ class RecommendationServiceTest {
 
             when(productRecommendationRepository.save(any())).thenReturn(productRec);
 
-            ProductRecommendation result = service.saveRecommendation(productRec);
+            ProductRecommendation result = service.validateAndSaveRecommendation(productRec);
 
             // Проверяем, что каждому правилу был установлен productRecommendation
             verify(rule1).setProductRecommendation(productRec);
@@ -230,7 +234,8 @@ class RecommendationServiceTest {
 
             when(productRecommendationRepository.save(any())).thenReturn(productRec);
 
-            ProductRecommendation result = service.saveRecommendation(productRec);
+
+            ProductRecommendation result = service.validateAndSaveRecommendation(productRec);
 
             // save вызывается, setProductRecommendation не вызывается (пустой forEach)
             verify(productRecommendationRepository).save(productRec);
@@ -248,7 +253,7 @@ class RecommendationServiceTest {
 
             when(productRecommendationRepository.save(any())).thenReturn(productRec);
 
-            service.saveRecommendation(productRec);
+            service.validateAndSaveRecommendation(productRec);
 
             verify(rule).setProductRecommendation(productRec);
             verify(productRecommendationRepository).save(productRec);
@@ -270,7 +275,7 @@ class RecommendationServiceTest {
             );
             when(productRecommendationRepository.findAll()).thenReturn(expected);
 
-            Collection<ProductRecommendation> result = service.getAll();
+            Collection<ProductRecommendation> result = service.getAllProductRecommendationsCached();
 
             assertThat(result).hasSize(2);
             verify(productRecommendationRepository).findAll();
@@ -281,7 +286,7 @@ class RecommendationServiceTest {
         void emptyResult() {
             when(productRecommendationRepository.findAll()).thenReturn(Collections.emptyList());
 
-            Collection<ProductRecommendation> result = service.getAll();
+            Collection<ProductRecommendation> result = service.getAllProductRecommendationsCached();
 
             assertThat(result).isEmpty();
         }
@@ -296,19 +301,59 @@ class RecommendationServiceTest {
         @Test
         @DisplayName("Делегирование в productRecommendationRepository.deleteById(id)")
         void delegatesToRepository() {
-            long id = 42L;
+            //Транзакция активна
+            TransactionSynchronizationManager.initSynchronization();
+            try {
 
-            service.deleteById(id);
+                long id = 42L;
+                service.deleteById(id);
+                verify(productRecommendationRepository).deleteById(id);
 
-            verify(productRecommendationRepository).deleteById(id);
+            } finally {
+                //закрытие транзакции
+                TransactionSynchronizationManager.clearSynchronization();
+            }
         }
 
         @Test
         @DisplayName("deleteById с нулевым id")
         void deleteByIdZero() {
-            service.deleteById(0L);
 
-            verify(productRecommendationRepository).deleteById(0L);
+            //Транзакция активна
+            TransactionSynchronizationManager.initSynchronization();
+            try {
+
+                //Удаление из репозитория
+                service.deleteById(0L);
+                verify(productRecommendationRepository).deleteById(0L);
+
+            } finally {
+                //закрытие транзакции
+                TransactionSynchronizationManager.clearSynchronization();
+            }
+        }
+
+
+        @Test
+        @DisplayName("afterCommit")
+        void afterCommit() {
+            //Создание шпиона для проверки использования методов
+            RecommendationService spy = Mockito.spy(service);
+
+
+            TransactionSynchronizationManager.initSynchronization();
+            try {
+                //Проверяемый метод
+                spy.deleteById(0L);
+
+                //Вызываем после коммита
+                TransactionSynchronizationManager.getSynchronizations().forEach(TransactionSynchronization::afterCommit);
+
+            } finally {
+                TransactionSynchronizationManager.clearSynchronization();
+            }
+            //Проверка то что нужные методы после транзакции вызвались
+            verify(spy).clearProductRecommendationCache();
         }
     }
 }

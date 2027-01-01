@@ -1,5 +1,5 @@
 -- Schema for in-memory H2 test database
--- Matches the structure expected by RecommendationsRepository SQL query
+-- Matches the structure expected by ReadOnlyRepository SQL query
 
 CREATE TABLE IF NOT EXISTS products (
     ID   UUID PRIMARY KEY,

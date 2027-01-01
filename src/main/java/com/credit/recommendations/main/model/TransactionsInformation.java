@@ -4,25 +4,25 @@ import com.credit.recommendations.main.model.dto.repository.UserProductTypeTrans
 import com.credit.recommendations.main.model.dto.repository.UserTransactionInformationDto;
 import com.credit.recommendations.main.model.enums.ProductType;
 import com.credit.recommendations.main.model.enums.TransactionType;
-import com.credit.recommendations.main.repository.RecommendationsRepository;
+import com.credit.recommendations.main.repository.ReadOnlyRepository;
 
 import java.util.*;
 
 
-public class UserInformation {
+public class TransactionsInformation {
 
     //КЛЮЧ - пара (ТИП ПРОДУКТА, ТИП ТРАНЗАКЦИИ), ЗНАЧЕНИЕ - сумма всех транзакций по паре (ТИП ПРОДУКТА, ТИП ТРАНЗАКЦИИ)
     private final HashMap<UserProductTypeTransactionTypeDto, Integer> transactionSumMap = new HashMap<>();
 
     //КЛЮЧ - ТИП ПРОДУКТА, ЗНАЧЕНИЕ - количество транзакций по типу продукта
-    private final HashMap<String, Integer>  everyTransactionCountByProductType = new HashMap<>();
+    private final HashMap<String, Integer> everyTransactionCountByProductType = new HashMap<>();
 
     //Использованные типы продуктов
     private final Set<String> usedProductTypes = new HashSet<>();
 
-    public UserInformation(UUID userId, RecommendationsRepository recommendationsRepository) {
+    public TransactionsInformation(UUID userId, ReadOnlyRepository readOnlyRepository) {
 
-        for(UserTransactionInformationDto u : recommendationsRepository.getUserTransactionsInformationSum(userId)){
+        for (UserTransactionInformationDto u : readOnlyRepository.getUserTransactionsInformationSum(userId)) {
             UserProductTypeTransactionTypeDto k = u.userProductTypeTransactionTypeDto();
             this.transactionSumMap.put(k, u.amount());
             this.usedProductTypes.add(k.productType());

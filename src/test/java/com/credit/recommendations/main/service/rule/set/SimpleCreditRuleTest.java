@@ -1,9 +1,7 @@
 package com.credit.recommendations.main.service.rule.set;
 
-import com.credit.recommendations.main.model.UserInformation;
+import com.credit.recommendations.main.model.TransactionsInformation;
 import com.credit.recommendations.main.model.dto.controller.ProductDto;
-import com.credit.recommendations.main.model.enums.ProductType;
-import com.credit.recommendations.main.model.enums.TransactionType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -27,7 +25,7 @@ class SimpleCreditRuleTest {
     private SimpleCreditRule rule;
 
     @Mock
-    private UserInformation userInformation;
+    private TransactionsInformation transactionsInformation;
 
     @BeforeEach
     void setUp() {
@@ -43,11 +41,11 @@ class SimpleCreditRuleTest {
         @Test
         @DisplayName("Все условия выполнены: нет CREDIT, deposit > withdraw, withdraw > 100000")
         void allConditionsMet() {
-            when(userInformation.isUsedProductType(CREDIT)).thenReturn(false);
-            when(userInformation.getSum(DEBIT, DEPOSIT)).thenReturn(200_000);
-            when(userInformation.getSum(DEBIT, WITHDRAW)).thenReturn(150_000);
+            when(transactionsInformation.isUsedProductType(CREDIT)).thenReturn(false);
+            when(transactionsInformation.getSum(DEBIT, DEPOSIT)).thenReturn(200_000);
+            when(transactionsInformation.getSum(DEBIT, WITHDRAW)).thenReturn(150_000);
 
-            Optional<ProductDto> result = rule.checkRecommendationByUserInformation(userInformation);
+            Optional<ProductDto> result = rule.checkRecommendationByTransactionsInformation(transactionsInformation);
 
             assertThat(result).isPresent();
             ProductDto dto = result.get();
@@ -59,11 +57,11 @@ class SimpleCreditRuleTest {
         @Test
         @DisplayName("Граничный позитивный: withdraw = 100001, deposit = 100002")
         void boundaryPositive() {
-            when(userInformation.isUsedProductType(CREDIT)).thenReturn(false);
-            when(userInformation.getSum(DEBIT, DEPOSIT)).thenReturn(100_002);
-            when(userInformation.getSum(DEBIT, WITHDRAW)).thenReturn(100_001);
+            when(transactionsInformation.isUsedProductType(CREDIT)).thenReturn(false);
+            when(transactionsInformation.getSum(DEBIT, DEPOSIT)).thenReturn(100_002);
+            when(transactionsInformation.getSum(DEBIT, WITHDRAW)).thenReturn(100_001);
 
-            Optional<ProductDto> result = rule.checkRecommendationByUserInformation(userInformation);
+            Optional<ProductDto> result = rule.checkRecommendationByTransactionsInformation(transactionsInformation);
 
             assertThat(result).isPresent();
             assertThat(result.get().name()).isEqualTo("Простой кредит");
@@ -72,11 +70,11 @@ class SimpleCreditRuleTest {
         @Test
         @DisplayName("Большие суммы: deposit и withdraw значительно больше 100000")
         void largeNumbers() {
-            when(userInformation.isUsedProductType(CREDIT)).thenReturn(false);
-            when(userInformation.getSum(DEBIT, DEPOSIT)).thenReturn(5_000_000);
-            when(userInformation.getSum(DEBIT, WITHDRAW)).thenReturn(4_000_000);
+            when(transactionsInformation.isUsedProductType(CREDIT)).thenReturn(false);
+            when(transactionsInformation.getSum(DEBIT, DEPOSIT)).thenReturn(5_000_000);
+            when(transactionsInformation.getSum(DEBIT, WITHDRAW)).thenReturn(4_000_000);
 
-            Optional<ProductDto> result = rule.checkRecommendationByUserInformation(userInformation);
+            Optional<ProductDto> result = rule.checkRecommendationByTransactionsInformation(transactionsInformation);
 
             assertThat(result).isPresent();
         }
@@ -91,10 +89,10 @@ class SimpleCreditRuleTest {
         @Test
         @DisplayName("Пользователь уже использует CREDIT")
         void userHasCreditProduct() {
-            when(userInformation.isUsedProductType(CREDIT)).thenReturn(true);
+            when(transactionsInformation.isUsedProductType(CREDIT)).thenReturn(true);
             // getSum НЕ заглушаем — short-circuit: !true = false
 
-            Optional<ProductDto> result = rule.checkRecommendationByUserInformation(userInformation);
+            Optional<ProductDto> result = rule.checkRecommendationByTransactionsInformation(transactionsInformation);
 
             assertThat(result).isEmpty();
         }
@@ -102,12 +100,12 @@ class SimpleCreditRuleTest {
         @Test
         @DisplayName("DEBIT deposit == DEBIT withdraw (не строго больше)")
         void depositEqualsWithdraw() {
-            when(userInformation.isUsedProductType(CREDIT)).thenReturn(false);
-            when(userInformation.getSum(DEBIT, DEPOSIT)).thenReturn(150_000);
-            when(userInformation.getSum(DEBIT, WITHDRAW)).thenReturn(150_000);
+            when(transactionsInformation.isUsedProductType(CREDIT)).thenReturn(false);
+            when(transactionsInformation.getSum(DEBIT, DEPOSIT)).thenReturn(150_000);
+            when(transactionsInformation.getSum(DEBIT, WITHDRAW)).thenReturn(150_000);
             // getSum(DEBIT, WITHDRAW) > 100000 НЕ заглушаем — short-circuit: 150000 > 150000 = false
 
-            Optional<ProductDto> result = rule.checkRecommendationByUserInformation(userInformation);
+            Optional<ProductDto> result = rule.checkRecommendationByTransactionsInformation(transactionsInformation);
 
             assertThat(result).isEmpty();
         }
@@ -115,12 +113,12 @@ class SimpleCreditRuleTest {
         @Test
         @DisplayName("DEBIT deposit < DEBIT withdraw")
         void depositLessThanWithdraw() {
-            when(userInformation.isUsedProductType(CREDIT)).thenReturn(false);
-            when(userInformation.getSum(DEBIT, DEPOSIT)).thenReturn(100_000);
-            when(userInformation.getSum(DEBIT, WITHDRAW)).thenReturn(150_000);
+            when(transactionsInformation.isUsedProductType(CREDIT)).thenReturn(false);
+            when(transactionsInformation.getSum(DEBIT, DEPOSIT)).thenReturn(100_000);
+            when(transactionsInformation.getSum(DEBIT, WITHDRAW)).thenReturn(150_000);
             // getSum(DEBIT, WITHDRAW) > 100000 НЕ заглушаем — short-circuit
 
-            Optional<ProductDto> result = rule.checkRecommendationByUserInformation(userInformation);
+            Optional<ProductDto> result = rule.checkRecommendationByTransactionsInformation(transactionsInformation);
 
             assertThat(result).isEmpty();
         }
@@ -128,12 +126,12 @@ class SimpleCreditRuleTest {
         @Test
         @DisplayName("DEBIT deposit > DEBIT withdraw, но withdraw <= 100000")
         void withdrawBelowThreshold() {
-            when(userInformation.isUsedProductType(CREDIT)).thenReturn(false);
-            when(userInformation.getSum(DEBIT, DEPOSIT)).thenReturn(150_000);
-            when(userInformation.getSum(DEBIT, WITHDRAW)).thenReturn(100_000);
+            when(transactionsInformation.isUsedProductType(CREDIT)).thenReturn(false);
+            when(transactionsInformation.getSum(DEBIT, DEPOSIT)).thenReturn(150_000);
+            when(transactionsInformation.getSum(DEBIT, WITHDRAW)).thenReturn(100_000);
             // getSum(DEBIT, WITHDRAW) > 100000 НЕ заглушаем — short-circuit: 100000 > 100000 = false
 
-            Optional<ProductDto> result = rule.checkRecommendationByUserInformation(userInformation);
+            Optional<ProductDto> result = rule.checkRecommendationByTransactionsInformation(transactionsInformation);
 
             assertThat(result).isEmpty();
         }
@@ -141,10 +139,10 @@ class SimpleCreditRuleTest {
         @Test
         @DisplayName("DEBIT deposit > DEBIT withdraw, withdraw > 100000, но CREDIT есть")
         void creditExists_allOtherMet() {
-            when(userInformation.isUsedProductType(CREDIT)).thenReturn(true);
+            when(transactionsInformation.isUsedProductType(CREDIT)).thenReturn(true);
             // getSum НЕ заглушаем — short-circuit: !true = false
 
-            Optional<ProductDto> result = rule.checkRecommendationByUserInformation(userInformation);
+            Optional<ProductDto> result = rule.checkRecommendationByTransactionsInformation(transactionsInformation);
 
             assertThat(result).isEmpty();
         }
@@ -166,11 +164,11 @@ class SimpleCreditRuleTest {
         })
         @DisplayName("Граничные значения withdraw и deposit")
         void boundaryWithdrawAndDeposit(int withdraw, int deposit, boolean expected) {
-            when(userInformation.isUsedProductType(CREDIT)).thenReturn(false);
-            when(userInformation.getSum(DEBIT, DEPOSIT)).thenReturn(deposit);
-            when(userInformation.getSum(DEBIT, WITHDRAW)).thenReturn(withdraw);
+            when(transactionsInformation.isUsedProductType(CREDIT)).thenReturn(false);
+            when(transactionsInformation.getSum(DEBIT, DEPOSIT)).thenReturn(deposit);
+            when(transactionsInformation.getSum(DEBIT, WITHDRAW)).thenReturn(withdraw);
 
-            Optional<ProductDto> result = rule.checkRecommendationByUserInformation(userInformation);
+            Optional<ProductDto> result = rule.checkRecommendationByTransactionsInformation(transactionsInformation);
 
             if (expected) {
                 assertThat(result).isPresent();
@@ -183,11 +181,11 @@ class SimpleCreditRuleTest {
         @Test
         @DisplayName("withdraw = 100002, deposit = 100003 (запас 2)")
         void withdraw100002_deposit100003() {
-            when(userInformation.isUsedProductType(CREDIT)).thenReturn(false);
-            when(userInformation.getSum(DEBIT, DEPOSIT)).thenReturn(100_003);
-            when(userInformation.getSum(DEBIT, WITHDRAW)).thenReturn(100_002);
+            when(transactionsInformation.isUsedProductType(CREDIT)).thenReturn(false);
+            when(transactionsInformation.getSum(DEBIT, DEPOSIT)).thenReturn(100_003);
+            when(transactionsInformation.getSum(DEBIT, WITHDRAW)).thenReturn(100_002);
 
-            Optional<ProductDto> result = rule.checkRecommendationByUserInformation(userInformation);
+            Optional<ProductDto> result = rule.checkRecommendationByTransactionsInformation(transactionsInformation);
 
             assertThat(result).isPresent();
         }
@@ -195,11 +193,11 @@ class SimpleCreditRuleTest {
         @Test
         @DisplayName("withdraw = 99999, deposit = 100000 (не добирает до порога)")
         void withdraw99999_deposit100000() {
-            when(userInformation.isUsedProductType(CREDIT)).thenReturn(false);
-            when(userInformation.getSum(DEBIT, DEPOSIT)).thenReturn(100_000);
-            when(userInformation.getSum(DEBIT, WITHDRAW)).thenReturn(99_999);
+            when(transactionsInformation.isUsedProductType(CREDIT)).thenReturn(false);
+            when(transactionsInformation.getSum(DEBIT, DEPOSIT)).thenReturn(100_000);
+            when(transactionsInformation.getSum(DEBIT, WITHDRAW)).thenReturn(99_999);
 
-            Optional<ProductDto> result = rule.checkRecommendationByUserInformation(userInformation);
+            Optional<ProductDto> result = rule.checkRecommendationByTransactionsInformation(transactionsInformation);
 
             assertThat(result).isEmpty();
         }

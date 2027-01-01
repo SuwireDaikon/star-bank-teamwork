@@ -1,15 +1,11 @@
 package com.credit.recommendations.main.service;
 
-import com.credit.recommendations.main.model.ProductRecommendation;
-import com.credit.recommendations.main.model.Rule;
-import com.credit.recommendations.main.model.Stat;
-import com.credit.recommendations.main.model.UserInformation;
+import com.credit.recommendations.main.model.*;
 import com.credit.recommendations.main.model.dto.controller.ProductDto;
 import com.credit.recommendations.main.model.dto.controller.Stats;
-import com.credit.recommendations.main.model.dto.controller.UserRecommendationsDto;
+import com.credit.recommendations.main.model.dto.repository.UserIdsNamesInformation;
 import com.credit.recommendations.main.model.enums.QueryTypes;
 import com.credit.recommendations.main.repository.ProductRecommendationRepository;
-import com.credit.recommendations.main.repository.RecommendationsRepository;
 import com.credit.recommendations.main.repository.StatRepository;
 import com.credit.recommendations.main.service.rule.set.RecommendationRuleSet;
 import com.github.benmanes.caffeine.cache.Cache;
@@ -29,26 +25,28 @@ import java.util.stream.Collectors;
 public class RecommendationService {
 
     private final List<RecommendationRuleSet> recommendationRuleSet;
-    private final RecommendationsRepository recommendationsRepository;
     private final ProductRecommendationRepository productRecommendationRepository;
     private final Cache<Boolean, List<ProductRecommendation>> cacheForProductRecommendationGetAll = Caffeine.newBuilder().build();
     private final StatRepository statRepository;
+    private final UserInformationService userInformationService;
 
-    public RecommendationService(List<RecommendationRuleSet> recommendationRuleSet, RecommendationsRepository recommendationsRepository, ProductRecommendationRepository productRecommendationRepository,
-                                 StatRepository statRepository) {
+    public RecommendationService(List<RecommendationRuleSet> recommendationRuleSet
+            , ProductRecommendationRepository productRecommendationRepository
+            , StatRepository statRepository
+            , UserInformationService userInformationService
+    ) {
         this.recommendationRuleSet = recommendationRuleSet;
-        this.recommendationsRepository = recommendationsRepository;
+        this.userInformationService = userInformationService;
         this.productRecommendationRepository = productRecommendationRepository;
         this.statRepository = statRepository;
     }
 
-    public UserRecommendationsDto getUserRecommendationsDto(UUID userId) {
+    public Set<ProductDto> getUserRecommendationsDto(UUID userId) {
 
-        //Создается объект с информацией о пользователе. Передаются параметры - репозиторий и id пользователя для получения информации о пользователе внутри этого объекта
-        UserInformation userInformation = new UserInformation(userId, recommendationsRepository);
+        TransactionsInformation transactionsInformation = userInformationService.getTransactionInformation(userId);
 
         Set<ProductDto> productsDtoSetFirst = recommendationRuleSet.stream()
-                .map(r -> r.checkRecommendationByUserInformation(userInformation))
+                .map(r -> r.checkRecommendationByTransactionsInformation(transactionsInformation))
                 .flatMap(Optional::stream)
                 .collect(Collectors.toSet());
 
@@ -57,20 +55,97 @@ public class RecommendationService {
         List<Long> correctIds = new ArrayList<>();
         Set<ProductDto> productsDtoSetSecond = new HashSet<>();
         this.getAllProductRecommendationsCached().stream()
-                .filter(p -> p.getRecommendationRules().stream().allMatch(r -> r.check(userInformation)))
+                .filter(p -> p.getRecommendationRules().stream().allMatch(r -> r.check(transactionsInformation)))
                 .forEach(p -> {
-                            correctIds.add(p.getId());
-                            productsDtoSetSecond.add(p.toDto());
-                        });
+                    correctIds.add(p.getId());
+                    productsDtoSetSecond.add(p.toDto());
+                });
         statRepository.updateCounters(correctIds.stream().sorted().toArray(Long[]::new));
         productsDtoSetFirst.addAll(productsDtoSetSecond);
-        return new UserRecommendationsDto(userId,productsDtoSetFirst);
+        return productsDtoSetFirst;
     }
 
-    /**На данный момент валидация только по предотвращению ошибок 500
+    /**
+     * Требует html разметки
+     */
+    public String getTextHtmlRecommendationsByUsername(String username) {
+        //Проверка на наличие только 1 человека под username, если не 1, то не найден
+        List<UserIdsNamesInformation> usersIdsNamesInformation = userInformationService.getUserSummariesByUsername(username);
+        if (usersIdsNamesInformation.size() != 1) {
+            return "Пользователь не найден";
+        }
+        UserIdsNamesInformation oneUser = usersIdsNamesInformation.getFirst();
+        Set<ProductDto> products = this.getUserRecommendationsDto(oneUser.userId());
+
+        //Если продуктов для пользователя не нашлось.
+        if (products.isEmpty()) {
+            return "Рекомендации не найдены для данного пользователя";
+        }
+
+        //Примерный вид всего текста. <b> это жирная разметка.
+        /*
+
+        Здравствуйте <b>Имя Фамилия</b>
+        Новые продукты для вас:
+
+           <b>ИмяПродукта<b>:
+        Описание продукта очень длинное
+        на много символов, обычным текстом
+
+
+        След продукт
+         ...  Максимум 3500 символов, может быть меньше
+
+       */
+
+        //Замена html в имени и фамилии
+        StringBuilder stringBuilder = new StringBuilder()
+                .append("Здравствуйте <b>")
+                .append(replaceHtml(oneUser.firstName()))
+                .append(" ")
+                .append(replaceHtml(oneUser.LastName()))
+                .append("</b>\n")
+                .append("Новые продукты для вас:\n\n");
+
+        String separator = "\n\n\n";
+        int counter = 0;
+        for (ProductDto productDto : products) {
+            counter++;
+
+            //Замена html символов в имени и описании
+            StringBuilder stringToAdd = new StringBuilder()
+                    .append("<b>")
+                    .append(replaceHtml(productDto.name()))
+                    .append("</b>:\n")
+                    .append(replaceHtml(productDto.description()));
+
+
+            //Для того чтобы в конце не было разделителя
+            if (counter != products.size()) {
+                stringToAdd.append(separator);
+            }
+            //Если больше 3.5к символов, то прекращает - лимит телеграмма
+            if (stringBuilder.length() + stringToAdd.length() > 3500) {
+                break;
+            }
+            stringBuilder.append(stringToAdd);
+        }
+        return stringBuilder.toString();
+    }
+
+    private static String replaceHtml(String string) {
+        return string.replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;");
+    }
+
+
+    /**
+     * На данный момент валидация только по предотвращению ошибок 500
      * Не предотвращает логические ошибки по типу несуществующих типов продуктов, транзакций
      * и другие похожие ошибки, которые делают правила бессмысленными,
-     * но не блокируют проверку остальных правил из-за выброса исключения*/
+     * но не блокируют проверку остальных правил из-за выброса исключения
+     */
     @Transactional
     public ProductRecommendation validateAndSaveRecommendation(@NonNull ProductRecommendation productRecommendation) {
 
@@ -146,7 +221,7 @@ public class RecommendationService {
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit() {
-                cacheForProductRecommendationGetAll.invalidateAll();
+                clearProductRecommendationCache();
             }
         });
         return saved;
@@ -163,12 +238,21 @@ public class RecommendationService {
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit() {
-                cacheForProductRecommendationGetAll.invalidateAll();
+                clearProductRecommendationCache();
             }
         });
     }
 
-    public Stats getProductRecommendationStats(){
+    public Stats getProductRecommendationStats() {
         return new Stats(statRepository.findAll());
     }
+
+
+    public void clearAllCaches() {
+        clearProductRecommendationCache();
+    }
+    public void clearProductRecommendationCache() {
+        cacheForProductRecommendationGetAll.invalidateAll();
+    }
+
 }

@@ -1,6 +1,5 @@
 package com.credit.recommendations.main.model;
 
-import com.credit.recommendations.main.model.UserInformation;
 import com.credit.recommendations.main.model.enums.QueryTypes;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -24,7 +23,7 @@ class RuleTest {
     private Rule rule;
 
     @Mock
-    private UserInformation userInformation;
+    private TransactionsInformation transactionsInformation;
 
     @BeforeEach
     void setUp() {
@@ -44,9 +43,9 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT", "DEPOSIT", ">", "1000"));
             rule.setNegate(false);
 
-            when(userInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(1_001);
+            when(transactionsInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(1_001);
 
-            assertThat(rule.check(userInformation)).isTrue();
+            assertThat(rule.check(transactionsInformation)).isTrue();
         }
 
         @Test
@@ -56,9 +55,9 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT", "DEPOSIT", ">", "1000"));
             rule.setNegate(false);
 
-            when(userInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(1_000);
+            when(transactionsInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(1_000);
 
-            assertThat(rule.check(userInformation)).isFalse();
+            assertThat(rule.check(transactionsInformation)).isFalse();
         }
 
         @Test
@@ -68,9 +67,9 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT", "DEPOSIT", "<", "1000"));
             rule.setNegate(false);
 
-            when(userInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(999);
+            when(transactionsInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(999);
 
-            assertThat(rule.check(userInformation)).isTrue();
+            assertThat(rule.check(transactionsInformation)).isTrue();
         }
 
         @Test
@@ -80,9 +79,9 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT", "DEPOSIT", "<", "1000"));
             rule.setNegate(false);
 
-            when(userInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(1_000);
+            when(transactionsInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(1_000);
 
-            assertThat(rule.check(userInformation)).isFalse();
+            assertThat(rule.check(transactionsInformation)).isFalse();
         }
 
         @Test
@@ -92,9 +91,9 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT", "DEPOSIT", "=", "5000"));
             rule.setNegate(false);
 
-            when(userInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(5_000);
+            when(transactionsInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(5_000);
 
-            assertThat(rule.check(userInformation)).isTrue();
+            assertThat(rule.check(transactionsInformation)).isTrue();
         }
 
         @Test
@@ -104,9 +103,9 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT", "DEPOSIT", "=", "5000"));
             rule.setNegate(false);
 
-            when(userInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(5_001);
+            when(transactionsInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(5_001);
 
-            assertThat(rule.check(userInformation)).isFalse();
+            assertThat(rule.check(transactionsInformation)).isFalse();
         }
 
         @Test
@@ -116,9 +115,9 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT", "DEPOSIT", ">=", "1000"));
             rule.setNegate(false);
 
-            when(userInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(1_000);
+            when(transactionsInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(1_000);
 
-            assertThat(rule.check(userInformation)).isTrue();
+            assertThat(rule.check(transactionsInformation)).isTrue();
         }
 
         @Test
@@ -128,9 +127,9 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT", "DEPOSIT", ">=", "1000"));
             rule.setNegate(false);
 
-            when(userInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(1_001);
+            when(transactionsInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(1_001);
 
-            assertThat(rule.check(userInformation)).isTrue();
+            assertThat(rule.check(transactionsInformation)).isTrue();
         }
 
         @Test
@@ -140,9 +139,9 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT", "DEPOSIT", ">=", "1000"));
             rule.setNegate(false);
 
-            when(userInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(999);
+            when(transactionsInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(999);
 
-            assertThat(rule.check(userInformation)).isFalse();
+            assertThat(rule.check(transactionsInformation)).isFalse();
         }
 
         @Test
@@ -152,9 +151,9 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT", "DEPOSIT", "<=", "1000"));
             rule.setNegate(false);
 
-            when(userInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(1_000);
+            when(transactionsInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(1_000);
 
-            assertThat(rule.check(userInformation)).isTrue();
+            assertThat(rule.check(transactionsInformation)).isTrue();
         }
 
         @Test
@@ -164,9 +163,9 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT", "DEPOSIT", "<=", "1000"));
             rule.setNegate(false);
 
-            when(userInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(999);
+            when(transactionsInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(999);
 
-            assertThat(rule.check(userInformation)).isTrue();
+            assertThat(rule.check(transactionsInformation)).isTrue();
         }
 
         @Test
@@ -176,9 +175,9 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT", "DEPOSIT", "<=", "1000"));
             rule.setNegate(false);
 
-            when(userInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(1_001);
+            when(transactionsInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(1_001);
 
-            assertThat(rule.check(userInformation)).isFalse();
+            assertThat(rule.check(transactionsInformation)).isFalse();
         }
 
         @Test
@@ -188,9 +187,9 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT", "DEPOSIT", "=", "0"));
             rule.setNegate(false);
 
-            when(userInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(0);
+            when(transactionsInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(0);
 
-            assertThat(rule.check(userInformation)).isTrue();
+            assertThat(rule.check(transactionsInformation)).isTrue();
         }
 
         @Test
@@ -200,9 +199,9 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT", "DEPOSIT", "<", "1"));
             rule.setNegate(false);
 
-            when(userInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(0);
+            when(transactionsInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(0);
 
-            assertThat(rule.check(userInformation)).isTrue();
+            assertThat(rule.check(transactionsInformation)).isTrue();
         }
 
         @Test
@@ -213,9 +212,9 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT", "DEPOSIT", "=", String.valueOf(maxVal)));
             rule.setNegate(false);
 
-            when(userInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(maxVal);
+            when(transactionsInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(maxVal);
 
-            assertThat(rule.check(userInformation)).isTrue();
+            assertThat(rule.check(transactionsInformation)).isTrue();
         }
     }
 
@@ -232,10 +231,10 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT", ">"));
             rule.setNegate(false);
 
-            when(userInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(50_000);
-            when(userInformation.getSum(DEBIT.name(), WITHDRAW.name())).thenReturn(40_000);
+            when(transactionsInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(50_000);
+            when(transactionsInformation.getSum(DEBIT.name(), WITHDRAW.name())).thenReturn(40_000);
 
-            assertThat(rule.check(userInformation)).isTrue();
+            assertThat(rule.check(transactionsInformation)).isTrue();
         }
 
         @Test
@@ -245,10 +244,10 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT", ">"));
             rule.setNegate(false);
 
-            when(userInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(40_000);
-            when(userInformation.getSum(DEBIT.name(), WITHDRAW.name())).thenReturn(50_000);
+            when(transactionsInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(40_000);
+            when(transactionsInformation.getSum(DEBIT.name(), WITHDRAW.name())).thenReturn(50_000);
 
-            assertThat(rule.check(userInformation)).isFalse();
+            assertThat(rule.check(transactionsInformation)).isFalse();
         }
 
         @Test
@@ -258,10 +257,10 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT", ">"));
             rule.setNegate(false);
 
-            when(userInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(50_000);
-            when(userInformation.getSum(DEBIT.name(), WITHDRAW.name())).thenReturn(50_000);
+            when(transactionsInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(50_000);
+            when(transactionsInformation.getSum(DEBIT.name(), WITHDRAW.name())).thenReturn(50_000);
 
-            assertThat(rule.check(userInformation)).isFalse();
+            assertThat(rule.check(transactionsInformation)).isFalse();
         }
 
         @Test
@@ -271,10 +270,10 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT", "<"));
             rule.setNegate(false);
 
-            when(userInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(30_000);
-            when(userInformation.getSum(DEBIT.name(), WITHDRAW.name())).thenReturn(40_000);
+            when(transactionsInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(30_000);
+            when(transactionsInformation.getSum(DEBIT.name(), WITHDRAW.name())).thenReturn(40_000);
 
-            assertThat(rule.check(userInformation)).isTrue();
+            assertThat(rule.check(transactionsInformation)).isTrue();
         }
 
         @Test
@@ -284,10 +283,10 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT", "<"));
             rule.setNegate(false);
 
-            when(userInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(40_000);
-            when(userInformation.getSum(DEBIT.name(), WITHDRAW.name())).thenReturn(30_000);
+            when(transactionsInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(40_000);
+            when(transactionsInformation.getSum(DEBIT.name(), WITHDRAW.name())).thenReturn(30_000);
 
-            assertThat(rule.check(userInformation)).isFalse();
+            assertThat(rule.check(transactionsInformation)).isFalse();
         }
 
         @Test
@@ -297,10 +296,10 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT", ">="));
             rule.setNegate(false);
 
-            when(userInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(50_000);
-            when(userInformation.getSum(DEBIT.name(), WITHDRAW.name())).thenReturn(50_000);
+            when(transactionsInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(50_000);
+            when(transactionsInformation.getSum(DEBIT.name(), WITHDRAW.name())).thenReturn(50_000);
 
-            assertThat(rule.check(userInformation)).isTrue();
+            assertThat(rule.check(transactionsInformation)).isTrue();
         }
 
         @Test
@@ -310,10 +309,10 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT", ">="));
             rule.setNegate(false);
 
-            when(userInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(60_000);
-            when(userInformation.getSum(DEBIT.name(), WITHDRAW.name())).thenReturn(50_000);
+            when(transactionsInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(60_000);
+            when(transactionsInformation.getSum(DEBIT.name(), WITHDRAW.name())).thenReturn(50_000);
 
-            assertThat(rule.check(userInformation)).isTrue();
+            assertThat(rule.check(transactionsInformation)).isTrue();
         }
 
         @Test
@@ -323,10 +322,10 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT", "<="));
             rule.setNegate(false);
 
-            when(userInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(50_000);
-            when(userInformation.getSum(DEBIT.name(), WITHDRAW.name())).thenReturn(50_000);
+            when(transactionsInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(50_000);
+            when(transactionsInformation.getSum(DEBIT.name(), WITHDRAW.name())).thenReturn(50_000);
 
-            assertThat(rule.check(userInformation)).isTrue();
+            assertThat(rule.check(transactionsInformation)).isTrue();
         }
 
         @Test
@@ -336,10 +335,10 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT", "<="));
             rule.setNegate(false);
 
-            when(userInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(40_000);
-            when(userInformation.getSum(DEBIT.name(), WITHDRAW.name())).thenReturn(50_000);
+            when(transactionsInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(40_000);
+            when(transactionsInformation.getSum(DEBIT.name(), WITHDRAW.name())).thenReturn(50_000);
 
-            assertThat(rule.check(userInformation)).isTrue();
+            assertThat(rule.check(transactionsInformation)).isTrue();
         }
 
         @Test
@@ -349,10 +348,10 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT", "<="));
             rule.setNegate(false);
 
-            when(userInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(0);
-            when(userInformation.getSum(DEBIT.name(), WITHDRAW.name())).thenReturn(0);
+            when(transactionsInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(0);
+            when(transactionsInformation.getSum(DEBIT.name(), WITHDRAW.name())).thenReturn(0);
 
-            assertThat(rule.check(userInformation)).isTrue();
+            assertThat(rule.check(transactionsInformation)).isTrue();
         }
 
         @Test
@@ -362,10 +361,10 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT", ">"));
             rule.setNegate(false);
 
-            when(userInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(1);
-            when(userInformation.getSum(DEBIT.name(), WITHDRAW.name())).thenReturn(0);
+            when(transactionsInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(1);
+            when(transactionsInformation.getSum(DEBIT.name(), WITHDRAW.name())).thenReturn(0);
 
-            assertThat(rule.check(userInformation)).isTrue();
+            assertThat(rule.check(transactionsInformation)).isTrue();
         }
     }
 
@@ -382,9 +381,9 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT"));
             rule.setNegate(false);
 
-            when(userInformation.isUsedProductType("DEBIT")).thenReturn(true);
+            when(transactionsInformation.isUsedProductType("DEBIT")).thenReturn(true);
 
-            assertThat(rule.check(userInformation)).isTrue();
+            assertThat(rule.check(transactionsInformation)).isTrue();
         }
 
         @Test
@@ -394,9 +393,9 @@ class RuleTest {
             rule.setArguments(List.of("INVEST"));
             rule.setNegate(false);
 
-            when(userInformation.isUsedProductType("INVEST")).thenReturn(false);
+            when(transactionsInformation.isUsedProductType("INVEST")).thenReturn(false);
 
-            assertThat(rule.check(userInformation)).isFalse();
+            assertThat(rule.check(transactionsInformation)).isFalse();
         }
 
         @Test
@@ -406,9 +405,9 @@ class RuleTest {
             rule.setArguments(List.of("SAVING"));
             rule.setNegate(false);
 
-            when(userInformation.isUsedProductType("SAVING")).thenReturn(true);
+            when(transactionsInformation.isUsedProductType("SAVING")).thenReturn(true);
 
-            assertThat(rule.check(userInformation)).isTrue();
+            assertThat(rule.check(transactionsInformation)).isTrue();
         }
 
         @Test
@@ -418,9 +417,9 @@ class RuleTest {
             rule.setArguments(List.of("CREDIT"));
             rule.setNegate(false);
 
-            when(userInformation.isUsedProductType("CREDIT")).thenReturn(false);
+            when(transactionsInformation.isUsedProductType("CREDIT")).thenReturn(false);
 
-            assertThat(rule.check(userInformation)).isFalse();
+            assertThat(rule.check(transactionsInformation)).isFalse();
         }
     }
 
@@ -437,9 +436,9 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT"));
             rule.setNegate(false);
 
-            when(userInformation.getTotalTransactionsCountByProductType("DEBIT")).thenReturn(5);
+            when(transactionsInformation.getTotalTransactionsCountByProductType("DEBIT")).thenReturn(5);
 
-            assertThat(rule.check(userInformation)).isTrue();
+            assertThat(rule.check(transactionsInformation)).isTrue();
         }
 
         @Test
@@ -449,9 +448,9 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT"));
             rule.setNegate(false);
 
-            when(userInformation.getTotalTransactionsCountByProductType("DEBIT")).thenReturn(6);
+            when(transactionsInformation.getTotalTransactionsCountByProductType("DEBIT")).thenReturn(6);
 
-            assertThat(rule.check(userInformation)).isTrue();
+            assertThat(rule.check(transactionsInformation)).isTrue();
         }
 
         @Test
@@ -461,9 +460,9 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT"));
             rule.setNegate(false);
 
-            when(userInformation.getTotalTransactionsCountByProductType("DEBIT")).thenReturn(4);
+            when(transactionsInformation.getTotalTransactionsCountByProductType("DEBIT")).thenReturn(4);
 
-            assertThat(rule.check(userInformation)).isFalse();
+            assertThat(rule.check(transactionsInformation)).isFalse();
         }
 
         @Test
@@ -473,9 +472,9 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT"));
             rule.setNegate(false);
 
-            when(userInformation.getTotalTransactionsCountByProductType("DEBIT")).thenReturn(0);
+            when(transactionsInformation.getTotalTransactionsCountByProductType("DEBIT")).thenReturn(0);
 
-            assertThat(rule.check(userInformation)).isFalse();
+            assertThat(rule.check(transactionsInformation)).isFalse();
         }
 
         @Test
@@ -485,9 +484,9 @@ class RuleTest {
             rule.setArguments(List.of("SAVING"));
             rule.setNegate(false);
 
-            when(userInformation.getTotalTransactionsCountByProductType("SAVING")).thenReturn(1);
+            when(transactionsInformation.getTotalTransactionsCountByProductType("SAVING")).thenReturn(1);
 
-            assertThat(rule.check(userInformation)).isFalse();
+            assertThat(rule.check(transactionsInformation)).isFalse();
         }
     }
 
@@ -504,10 +503,10 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT"));
             rule.setNegate(false);
 
-            when(userInformation.isUsedProductType("DEBIT")).thenReturn(true);
+            when(transactionsInformation.isUsedProductType("DEBIT")).thenReturn(true);
 
             // true ^ false = true
-            assertThat(rule.check(userInformation)).isTrue();
+            assertThat(rule.check(transactionsInformation)).isTrue();
         }
 
         @Test
@@ -517,10 +516,10 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT"));
             rule.setNegate(true);
 
-            when(userInformation.isUsedProductType("DEBIT")).thenReturn(true);
+            when(transactionsInformation.isUsedProductType("DEBIT")).thenReturn(true);
 
             // true ^ true = false
-            assertThat(rule.check(userInformation)).isFalse();
+            assertThat(rule.check(transactionsInformation)).isFalse();
         }
 
         @Test
@@ -530,10 +529,10 @@ class RuleTest {
             rule.setArguments(List.of("INVEST"));
             rule.setNegate(true);
 
-            when(userInformation.isUsedProductType("INVEST")).thenReturn(false);
+            when(transactionsInformation.isUsedProductType("INVEST")).thenReturn(false);
 
             // false ^ true = true
-            assertThat(rule.check(userInformation)).isTrue();
+            assertThat(rule.check(transactionsInformation)).isTrue();
         }
 
         @Test
@@ -543,10 +542,10 @@ class RuleTest {
             rule.setArguments(List.of("INVEST"));
             rule.setNegate(false);
 
-            when(userInformation.isUsedProductType("INVEST")).thenReturn(false);
+            when(transactionsInformation.isUsedProductType("INVEST")).thenReturn(false);
 
             // false ^ false = false
-            assertThat(rule.check(userInformation)).isFalse();
+            assertThat(rule.check(transactionsInformation)).isFalse();
         }
 
         @Test
@@ -556,10 +555,10 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT", "DEPOSIT", ">", "1000"));
             rule.setNegate(true);
 
-            when(userInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(1_001);
+            when(transactionsInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(1_001);
 
             // true ^ true = false (сумма > 1000, но negate инвертирует)
-            assertThat(rule.check(userInformation)).isFalse();
+            assertThat(rule.check(transactionsInformation)).isFalse();
         }
 
         @Test
@@ -569,11 +568,11 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT", ">"));
             rule.setNegate(true);
 
-            when(userInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(50_000);
-            when(userInformation.getSum(DEBIT.name(), WITHDRAW.name())).thenReturn(40_000);
+            when(transactionsInformation.getSum(DEBIT.name(), DEPOSIT.name())).thenReturn(50_000);
+            when(transactionsInformation.getSum(DEBIT.name(), WITHDRAW.name())).thenReturn(40_000);
 
             // true ^ true = false (deposit > withdraw, но negate инвертирует)
-            assertThat(rule.check(userInformation)).isFalse();
+            assertThat(rule.check(transactionsInformation)).isFalse();
         }
     }
 
@@ -590,10 +589,10 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT"));
             rule.setNegate(null);
 
-            when(userInformation.isUsedProductType("DEBIT")).thenReturn(true);
+            when(transactionsInformation.isUsedProductType("DEBIT")).thenReturn(true);
 
             // result ^ null → auto-unboxing null → NPE
-            assertThatThrownBy(() -> rule.check(userInformation))
+            assertThatThrownBy(() -> rule.check(transactionsInformation))
                     .isInstanceOf(NullPointerException.class);
         }
 
@@ -604,10 +603,10 @@ class RuleTest {
             rule.setArguments(List.of("INVEST"));
             rule.setNegate(null);
 
-            when(userInformation.isUsedProductType("INVEST")).thenReturn(false);
+            when(transactionsInformation.isUsedProductType("INVEST")).thenReturn(false);
 
             // false ^ null → auto-unboxing null → NPE
-            assertThatThrownBy(() -> rule.check(userInformation))
+            assertThatThrownBy(() -> rule.check(transactionsInformation))
                     .isInstanceOf(NullPointerException.class);
         }
 
@@ -618,7 +617,7 @@ class RuleTest {
             rule.setArguments(List.of("DEBIT"));
             rule.setNegate(false);
 
-            assertThatThrownBy(() -> rule.check(userInformation))
+            assertThatThrownBy(() -> rule.check(transactionsInformation))
                     .isInstanceOf(NullPointerException.class);
         }
 
@@ -629,7 +628,7 @@ class RuleTest {
             rule.setArguments(null);
             rule.setNegate(false);
 
-            assertThatThrownBy(() -> rule.check(userInformation))
+            assertThatThrownBy(() -> rule.check(transactionsInformation))
                     .isInstanceOf(NullPointerException.class);
         }
 
@@ -640,7 +639,7 @@ class RuleTest {
             rule.setArguments(List.of());
             rule.setNegate(false);
 
-            assertThatThrownBy(() -> rule.check(userInformation))
+            assertThatThrownBy(() -> rule.check(transactionsInformation))
                     .isInstanceOf(IndexOutOfBoundsException.class);
         }
 
@@ -651,7 +650,7 @@ class RuleTest {
             rule.setArguments(List.of());
             rule.setNegate(false);
 
-            assertThatThrownBy(() -> rule.check(userInformation))
+            assertThatThrownBy(() -> rule.check(transactionsInformation))
                     .isInstanceOf(IndexOutOfBoundsException.class);
         }
 
@@ -663,7 +662,7 @@ class RuleTest {
             rule.setNegate(false);
 
             // functionMap.get(null) = null → null.apply(...) → NPE
-            assertThatThrownBy(() -> rule.check(userInformation))
+            assertThatThrownBy(() -> rule.check(transactionsInformation))
                     .isInstanceOf(NullPointerException.class);
         }
     }

@@ -8,8 +8,8 @@ import org.springframework.web.server.ResponseStatusException;
 public class ExceptionController {
 
 
-        @ExceptionHandler(ResponseStatusException.class)
-        ResponseEntity<String> getResponseEntityStatusException(ResponseStatusException e) {
-            return new ResponseEntity<>(e.getMessage(), e.getStatusCode());
-        }
+    @ExceptionHandler(ResponseStatusException.class)
+    ResponseEntity<String> getResponseEntityStatusException(ResponseStatusException e) {
+        return new ResponseEntity<>(e.getMessage(), e.getStatusCode());
+    }
 }

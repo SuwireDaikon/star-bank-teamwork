@@ -22,8 +22,9 @@ public class RecommendationController {
 
     @GetMapping("/recommendation/{userId}")
     public ResponseEntity<UserRecommendationsDto> getUserRecommendations(@PathVariable UUID userId) {
-
-        return ResponseEntity.ok(recommendationService.getUserRecommendationsDto(userId));
+        return ResponseEntity.ok(
+                new UserRecommendationsDto(userId, recommendationService.getUserRecommendationsDto(userId))
+        );
     }
 
     @PostMapping("/rule")
@@ -32,17 +33,17 @@ public class RecommendationController {
     }
 
     @GetMapping("/rule")
-    public ResponseEntity<RulesResponseDto> getProductRecommendationRule(){
+    public ResponseEntity<RulesResponseDto> getProductRecommendationRule() {
         return ResponseEntity.ok(new RulesResponseDto(recommendationService.getAllProductRecommendationsCached()));
     }
 
     @GetMapping("/rule/stats")
-    public ResponseEntity<Stats> getProductRecommendationsStats(){
+    public ResponseEntity<Stats> getProductRecommendationsStats() {
         return ResponseEntity.ok(recommendationService.getProductRecommendationStats());
     }
 
     @DeleteMapping("/rule/{id}")
-    public ResponseEntity<Void> deleteProductRecommendationRuleById(@PathVariable long id){
+    public ResponseEntity<Void> deleteProductRecommendationRuleById(@PathVariable long id) {
         recommendationService.deleteById(id);
         return ResponseEntity.noContent().build();
     }
