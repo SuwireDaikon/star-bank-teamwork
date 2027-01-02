@@ -1,7 +1,7 @@
 package com.credit.recommendations.main.service.rule.set;
 
+import com.credit.recommendations.main.model.TransactionsInformation;
 import com.credit.recommendations.main.model.dto.controller.ProductDto;
-import com.credit.recommendations.main.model.UserInformation;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -18,10 +18,10 @@ public class TopSavingRule implements RecommendationRuleSet {
      * 3) Сумма пополнений по всем продуктам типа DEBIT больше, чем сумма трат по всем продуктам типа DEBIT.<br>
      */
     @Override
-    public Optional<ProductDto> checkRecommendationByUserInformation(UserInformation userInformation) {
-        if (userInformation.isUsedProductType(DEBIT)
-                && ((userInformation.getSum(DEBIT, DEPOSIT) >= 50_000) || (userInformation.getSum(SAVING, DEPOSIT) >= 50_000))
-                && userInformation.getSum(DEBIT, DEPOSIT) > userInformation.getSum(DEBIT, WITHDRAW)
+    public Optional<ProductDto> checkRecommendationByTransactionsInformation(TransactionsInformation transactionsInformation) {
+        if (transactionsInformation.isUsedProductType(DEBIT)
+                && ((transactionsInformation.getSum(DEBIT, DEPOSIT) >= 50_000) || (transactionsInformation.getSum(SAVING, DEPOSIT) >= 50_000))
+                && transactionsInformation.getSum(DEBIT, DEPOSIT) > transactionsInformation.getSum(DEBIT, WITHDRAW)
         ) {
             return Optional.of(new ProductDto("Top Saving"
                     , UUID.fromString("59efc529-2fff-41af-baff-90ccd7402925")

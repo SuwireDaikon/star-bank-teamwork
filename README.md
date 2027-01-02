@@ -20,3 +20,27 @@
 * Вводим название базы данных — star-bank-recommendations-iternal-database.
 * Чуть ниже в окне находим "владелец", выбираем star-bank-recommendations-admin.
 * Сохранить.
+
+
+## Как подключить телеграмм бота
+Переменная - telegram_bot_token
+* Получаем и копируем токен для телеграмм бота через bot father
+### IDEA
+* нажимаем ЛКМ на вертикальное многоточие справа от кнопок запуска и остановки в верхней части самой idea
+* Раздел Configuration -> лкм edit, название открывшегося окна - Run/Debug Configurations
+* Находим и ЛКМ на выделенное синей разметкой Modify Options, ближе к верхней правой части экрана
+* В открывшемся окне, в разделе Operating System - лкм на -> Environment variables
+* Появится строка ввода для значений environment variables в окне Run/Debug Configurations
+* В правой части появившейся строки ввода будет вкладка edit environment variables, нажимаем лкм - откроется окно Environment Variables
+* В левой верхней части, символ +, нажимаем лкм
+* Вводим для Name → telegram_bot_token
+* Для Value → вставляем значение токена бота
+* ЛКМ на ОК внизу справа окна Environment Variables
+* И в окне Run/Debug Configurations, расположение кнопок похожее, ЛКМ на Apply, потом ОК
+
+## Ошибка с бином BuildProperties buildProperties;
+* Требуется предварительно собрать приложение через maven
+* Предварительная сборка требуется для корректной работы приложения
+### IDEA
+* Нажимаем два раза ctrl
+* Вводим mvn compile

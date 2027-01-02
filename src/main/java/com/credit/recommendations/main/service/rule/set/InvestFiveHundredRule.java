@@ -1,7 +1,7 @@
 package com.credit.recommendations.main.service.rule.set;
 
+import com.credit.recommendations.main.model.TransactionsInformation;
 import com.credit.recommendations.main.model.dto.controller.ProductDto;
-import com.credit.recommendations.main.model.UserInformation;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -18,10 +18,10 @@ public class InvestFiveHundredRule implements RecommendationRuleSet {
      * 3) Сумма пополнений продуктов с типом SAVING больше 1000 ₽<br>
      */
     @Override
-    public Optional<ProductDto> checkRecommendationByUserInformation(UserInformation userInformation) {
-        if (userInformation.isUsedProductType(DEBIT)
-                && !userInformation.isUsedProductType(INVEST)
-                && userInformation.getSum(SAVING, DEPOSIT) > 1000) {
+    public Optional<ProductDto> checkRecommendationByTransactionsInformation(TransactionsInformation transactionsInformation) {
+        if (transactionsInformation.isUsedProductType(DEBIT)
+                && !transactionsInformation.isUsedProductType(INVEST)
+                && transactionsInformation.getSum(SAVING, DEPOSIT) > 1000) {
             return Optional.of(new ProductDto(
                     "Invest 500"
                     , UUID.fromString("147f6a0f-3b91-413b-ab99-87f081d60d5a")

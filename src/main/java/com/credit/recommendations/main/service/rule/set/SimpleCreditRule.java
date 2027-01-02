@@ -1,7 +1,7 @@
 package com.credit.recommendations.main.service.rule.set;
 
 import com.credit.recommendations.main.model.dto.controller.ProductDto;
-import com.credit.recommendations.main.model.UserInformation;
+import com.credit.recommendations.main.model.TransactionsInformation;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -18,10 +18,10 @@ public class SimpleCreditRule implements RecommendationRuleSet {
      * 3) Сумма трат по всем продуктам типа DEBIT больше, чем 100 000 ₽.<br>
      */
     @Override
-    public Optional<ProductDto> checkRecommendationByUserInformation(UserInformation userInformation) {
-        if (!userInformation.isUsedProductType(CREDIT)
-                && userInformation.getSum(DEBIT, DEPOSIT) > userInformation.getSum(DEBIT, WITHDRAW)
-                && userInformation.getSum(DEBIT, WITHDRAW) > 100_000) {
+    public Optional<ProductDto> checkRecommendationByTransactionsInformation(TransactionsInformation transactionsInformation) {
+        if (!transactionsInformation.isUsedProductType(CREDIT)
+                && transactionsInformation.getSum(DEBIT, DEPOSIT) > transactionsInformation.getSum(DEBIT, WITHDRAW)
+                && transactionsInformation.getSum(DEBIT, WITHDRAW) > 100_000) {
             return Optional.of(new ProductDto("Простой кредит"
                     , UUID.fromString("ab138afb-f3ba-4a93-b74f-0fcee86d447f")
                     , """

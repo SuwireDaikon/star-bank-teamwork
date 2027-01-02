@@ -1,9 +1,7 @@
 package com.credit.recommendations.main.service.rule.set;
 
-import com.credit.recommendations.main.model.UserInformation;
+import com.credit.recommendations.main.model.TransactionsInformation;
 import com.credit.recommendations.main.model.dto.controller.ProductDto;
-import com.credit.recommendations.main.model.enums.ProductType;
-import com.credit.recommendations.main.model.enums.TransactionType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -25,7 +23,7 @@ class InvestFiveHundredRuleTest {
     private InvestFiveHundredRule rule;
 
     @Mock
-    private UserInformation userInformation;
+    private TransactionsInformation transactionsInformation;
 
     @BeforeEach
     void setUp() {
@@ -41,11 +39,11 @@ class InvestFiveHundredRuleTest {
         @Test
         @DisplayName("DEBIT есть, INVEST нет, SAVING deposit > 1000")
         void allConditionsMet() {
-            when(userInformation.isUsedProductType(DEBIT)).thenReturn(true);
-            when(userInformation.isUsedProductType(INVEST)).thenReturn(false);
-            when(userInformation.getSum(SAVING, DEPOSIT)).thenReturn(1_001);
+            when(transactionsInformation.isUsedProductType(DEBIT)).thenReturn(true);
+            when(transactionsInformation.isUsedProductType(INVEST)).thenReturn(false);
+            when(transactionsInformation.getSum(SAVING, DEPOSIT)).thenReturn(1_001);
 
-            Optional<ProductDto> result = rule.checkRecommendationByUserInformation(userInformation);
+            Optional<ProductDto> result = rule.checkRecommendationByTransactionsInformation(transactionsInformation);
 
             assertThat(result).isPresent();
             ProductDto dto = result.get();
@@ -57,11 +55,11 @@ class InvestFiveHundredRuleTest {
         @Test
         @DisplayName("DEBIT есть, INVEST нет, SAVING deposit большой")
         void largeSavingDeposit() {
-            when(userInformation.isUsedProductType(DEBIT)).thenReturn(true);
-            when(userInformation.isUsedProductType(INVEST)).thenReturn(false);
-            when(userInformation.getSum(SAVING, DEPOSIT)).thenReturn(100_000);
+            when(transactionsInformation.isUsedProductType(DEBIT)).thenReturn(true);
+            when(transactionsInformation.isUsedProductType(INVEST)).thenReturn(false);
+            when(transactionsInformation.getSum(SAVING, DEPOSIT)).thenReturn(100_000);
 
-            Optional<ProductDto> result = rule.checkRecommendationByUserInformation(userInformation);
+            Optional<ProductDto> result = rule.checkRecommendationByTransactionsInformation(transactionsInformation);
 
             assertThat(result).isPresent();
             assertThat(result.get().name()).isEqualTo("Invest 500");
@@ -77,10 +75,10 @@ class InvestFiveHundredRuleTest {
         @Test
         @DisplayName("Нет DEBIT продукта")
         void noDebitProduct() {
-            when(userInformation.isUsedProductType(DEBIT)).thenReturn(false);
+            when(transactionsInformation.isUsedProductType(DEBIT)).thenReturn(false);
             // isUsedProductType(INVEST) и getSum НЕ заглушаем — short-circuit AND
 
-            Optional<ProductDto> result = rule.checkRecommendationByUserInformation(userInformation);
+            Optional<ProductDto> result = rule.checkRecommendationByTransactionsInformation(transactionsInformation);
 
             assertThat(result).isEmpty();
         }
@@ -88,11 +86,11 @@ class InvestFiveHundredRuleTest {
         @Test
         @DisplayName("DEBIT есть, но есть INVEST")
         void hasInvestProduct() {
-            when(userInformation.isUsedProductType(DEBIT)).thenReturn(true);
-            when(userInformation.isUsedProductType(INVEST)).thenReturn(true);
+            when(transactionsInformation.isUsedProductType(DEBIT)).thenReturn(true);
+            when(transactionsInformation.isUsedProductType(INVEST)).thenReturn(true);
             // getSum НЕ заглушаем — short-circuit: !true = false
 
-            Optional<ProductDto> result = rule.checkRecommendationByUserInformation(userInformation);
+            Optional<ProductDto> result = rule.checkRecommendationByTransactionsInformation(transactionsInformation);
 
             assertThat(result).isEmpty();
         }
@@ -100,11 +98,11 @@ class InvestFiveHundredRuleTest {
         @Test
         @DisplayName("DEBIT есть, INVEST нет, но SAVING deposit = 0")
         void savingDepositZero() {
-            when(userInformation.isUsedProductType(DEBIT)).thenReturn(true);
-            when(userInformation.isUsedProductType(INVEST)).thenReturn(false);
-            when(userInformation.getSum(SAVING, DEPOSIT)).thenReturn(0);
+            when(transactionsInformation.isUsedProductType(DEBIT)).thenReturn(true);
+            when(transactionsInformation.isUsedProductType(INVEST)).thenReturn(false);
+            when(transactionsInformation.getSum(SAVING, DEPOSIT)).thenReturn(0);
 
-            Optional<ProductDto> result = rule.checkRecommendationByUserInformation(userInformation);
+            Optional<ProductDto> result = rule.checkRecommendationByTransactionsInformation(transactionsInformation);
 
             assertThat(result).isEmpty();
         }
@@ -112,11 +110,11 @@ class InvestFiveHundredRuleTest {
         @Test
         @DisplayName("DEBIT есть, INVEST нет, SAVING deposit < 1000")
         void savingDepositBelow1000() {
-            when(userInformation.isUsedProductType(DEBIT)).thenReturn(true);
-            when(userInformation.isUsedProductType(INVEST)).thenReturn(false);
-            when(userInformation.getSum(SAVING, DEPOSIT)).thenReturn(999);
+            when(transactionsInformation.isUsedProductType(DEBIT)).thenReturn(true);
+            when(transactionsInformation.isUsedProductType(INVEST)).thenReturn(false);
+            when(transactionsInformation.getSum(SAVING, DEPOSIT)).thenReturn(999);
 
-            Optional<ProductDto> result = rule.checkRecommendationByUserInformation(userInformation);
+            Optional<ProductDto> result = rule.checkRecommendationByTransactionsInformation(transactionsInformation);
 
             assertThat(result).isEmpty();
         }
@@ -124,10 +122,10 @@ class InvestFiveHundredRuleTest {
         @Test
         @DisplayName("Нет DEBIT и есть INVEST (оба условия нарушены)")
         void noDebitAndHasInvest() {
-            when(userInformation.isUsedProductType(DEBIT)).thenReturn(false);
+            when(transactionsInformation.isUsedProductType(DEBIT)).thenReturn(false);
             // isUsedProductType(INVEST) НЕ заглушаем — short-circuit: DEBIT=false
 
-            Optional<ProductDto> result = rule.checkRecommendationByUserInformation(userInformation);
+            Optional<ProductDto> result = rule.checkRecommendationByTransactionsInformation(transactionsInformation);
 
             assertThat(result).isEmpty();
         }
@@ -135,10 +133,10 @@ class InvestFiveHundredRuleTest {
         @Test
         @DisplayName("Нет DEBIT, INVEST нет, но SAVING deposit > 1000")
         void noDebit_butSavingAbove1000() {
-            when(userInformation.isUsedProductType(DEBIT)).thenReturn(false);
+            when(transactionsInformation.isUsedProductType(DEBIT)).thenReturn(false);
             // isUsedProductType(INVEST) и getSum НЕ заглушаем — short-circuit: DEBIT=false
 
-            Optional<ProductDto> result = rule.checkRecommendationByUserInformation(userInformation);
+            Optional<ProductDto> result = rule.checkRecommendationByTransactionsInformation(transactionsInformation);
 
             assertThat(result).isEmpty();
         }
@@ -153,11 +151,11 @@ class InvestFiveHundredRuleTest {
         @Test
         @DisplayName("Граница порога: SAVING deposit == 1001 (строго больше 1000)")
         void boundary_savingDeposit1001() {
-            when(userInformation.isUsedProductType(DEBIT)).thenReturn(true);
-            when(userInformation.isUsedProductType(INVEST)).thenReturn(false);
-            when(userInformation.getSum(SAVING, DEPOSIT)).thenReturn(1_001);
+            when(transactionsInformation.isUsedProductType(DEBIT)).thenReturn(true);
+            when(transactionsInformation.isUsedProductType(INVEST)).thenReturn(false);
+            when(transactionsInformation.getSum(SAVING, DEPOSIT)).thenReturn(1_001);
 
-            Optional<ProductDto> result = rule.checkRecommendationByUserInformation(userInformation);
+            Optional<ProductDto> result = rule.checkRecommendationByTransactionsInformation(transactionsInformation);
 
             assertThat(result).isPresent();
         }
@@ -165,11 +163,11 @@ class InvestFiveHundredRuleTest {
         @Test
         @DisplayName("Граница порога: SAVING deposit == 1000 (не строго больше)")
         void boundary_savingDepositExactly1000() {
-            when(userInformation.isUsedProductType(DEBIT)).thenReturn(true);
-            when(userInformation.isUsedProductType(INVEST)).thenReturn(false);
-            when(userInformation.getSum(SAVING, DEPOSIT)).thenReturn(1_000);
+            when(transactionsInformation.isUsedProductType(DEBIT)).thenReturn(true);
+            when(transactionsInformation.isUsedProductType(INVEST)).thenReturn(false);
+            when(transactionsInformation.getSum(SAVING, DEPOSIT)).thenReturn(1_000);
 
-            Optional<ProductDto> result = rule.checkRecommendationByUserInformation(userInformation);
+            Optional<ProductDto> result = rule.checkRecommendationByTransactionsInformation(transactionsInformation);
 
             assertThat(result).isEmpty();
         }
@@ -177,11 +175,11 @@ class InvestFiveHundredRuleTest {
         @Test
         @DisplayName("Граница порога: SAVING deposit == 999 (не добирает)")
         void boundary_savingDeposit999() {
-            when(userInformation.isUsedProductType(DEBIT)).thenReturn(true);
-            when(userInformation.isUsedProductType(INVEST)).thenReturn(false);
-            when(userInformation.getSum(SAVING, DEPOSIT)).thenReturn(999);
+            when(transactionsInformation.isUsedProductType(DEBIT)).thenReturn(true);
+            when(transactionsInformation.isUsedProductType(INVEST)).thenReturn(false);
+            when(transactionsInformation.getSum(SAVING, DEPOSIT)).thenReturn(999);
 
-            Optional<ProductDto> result = rule.checkRecommendationByUserInformation(userInformation);
+            Optional<ProductDto> result = rule.checkRecommendationByTransactionsInformation(transactionsInformation);
 
             assertThat(result).isEmpty();
         }
@@ -189,11 +187,11 @@ class InvestFiveHundredRuleTest {
         @Test
         @DisplayName("Все условия выполнены, SAVING deposit = 1002")
         void boundary_savingDeposit1002() {
-            when(userInformation.isUsedProductType(DEBIT)).thenReturn(true);
-            when(userInformation.isUsedProductType(INVEST)).thenReturn(false);
-            when(userInformation.getSum(SAVING, DEPOSIT)).thenReturn(1_002);
+            when(transactionsInformation.isUsedProductType(DEBIT)).thenReturn(true);
+            when(transactionsInformation.isUsedProductType(INVEST)).thenReturn(false);
+            when(transactionsInformation.getSum(SAVING, DEPOSIT)).thenReturn(1_002);
 
-            Optional<ProductDto> result = rule.checkRecommendationByUserInformation(userInformation);
+            Optional<ProductDto> result = rule.checkRecommendationByTransactionsInformation(transactionsInformation);
 
             assertThat(result).isPresent();
         }
